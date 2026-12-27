@@ -1,0 +1,150 @@
+{
+  "repo": "sample_game_repo",
+  "bug_count": 16,
+  "bugs": [
+    {
+      "id": "BUG-01",
+      "category": "numeric_mismatch",
+      "severity": "medium",
+      "description": "守灯人闲谈说引火斩冷却 2 回合，技能表 wick_slash 的 cooldown 是 4。",
+      "files": ["dialogue/npc_lantern_keeper.md", "data/skills/wick_slash.json"],
+      "lines": {"dialogue/npc_lantern_keeper.md": [3], "data/skills/wick_slash.json": [4]},
+      "keywords": ["引火斩", "冷却"]
+    },
+    {
+      "id": "BUG-02",
+      "category": "numeric_mismatch",
+      "severity": "medium",
+      "description": "世界观入门册说余烬爆消耗 30 点灯芯能量，ember_burst 的 energy_cost 是 45。",
+      "files": ["lore/world_overview.md", "data/skills/ember_burst.json"],
+      "lines": {"lore/world_overview.md": [7], "data/skills/ember_burst.json": [5]},
+      "keywords": ["余烬爆", "能量"]
+    },
+    {
+      "id": "BUG-03",
+      "category": "numeric_mismatch",
+      "severity": "medium",
+      "description": "纸市对话说纸障挡住 20 点伤害，paper_ward 的 shield 是 12。",
+      "files": ["dialogue/chapter_02_market.md", "data/skills/paper_ward.json"],
+      "lines": {"dialogue/chapter_02_market.md": [7], "data/skills/paper_ward.json": [6]},
+      "keywords": ["纸障", "20"]
+    },
+    {
+      "id": "BUG-04",
+      "category": "numeric_mismatch",
+      "severity": "low",
+      "description": "丢失的灯芯任务日志说灰雨伤害是 18，ash_rain 的 damage 是 26。",
+      "files": ["quests/q_lost_wick.md", "data/skills/ash_rain.json"],
+      "lines": {"quests/q_lost_wick.md": [7], "data/skills/ash_rain.json": [6]},
+      "keywords": ["灰雨", "伤害"]
+    },
+    {
+      "id": "BUG-05",
+      "category": "dangling_reference",
+      "severity": "high",
+      "description": "纸市欠账任务奖励 item_id moon_paper_seal 在物品表中不存在。",
+      "files": ["quests/q_market_debt.md", "data/items/items.json"],
+      "lines": {"quests/q_market_debt.md": [12]},
+      "keywords": ["moon_paper_seal"]
+    },
+    {
+      "id": "BUG-06",
+      "category": "dangling_reference",
+      "severity": "high",
+      "description": "墨蛾眷属掉落 item_id ink_pearl_fragment 在物品表中不存在。",
+      "files": ["data/enemies/drop_tables.json", "data/items/items.json"],
+      "lines": {"data/enemies/drop_tables.json": [12]},
+      "keywords": ["ink_pearl_fragment"]
+    },
+    {
+      "id": "BUG-07",
+      "category": "dangling_reference",
+      "severity": "high",
+      "description": "墨蛾君技能列表引用 skill_id shadow_fold，技能目录中没有该技能。",
+      "files": ["data/enemies/boss_ink_moth.json"],
+      "lines": {"data/enemies/boss_ink_moth.json": [6]},
+      "keywords": ["shadow_fold"]
+    },
+    {
+      "id": "BUG-08",
+      "category": "dangling_reference",
+      "severity": "high",
+      "description": "窑底誓约奖励 skill_id lantern_nova 在技能表中不存在。",
+      "files": ["quests/q_kiln_oath.md"],
+      "lines": {"quests/q_kiln_oath.md": [10]},
+      "keywords": ["lantern_nova"]
+    },
+    {
+      "id": "BUG-09",
+      "category": "timeline_contradiction",
+      "severity": "high",
+      "description": "沈砚在灯历 312 年死于塔口且没有复活，第三章井边对话却让他以活人身份说话。",
+      "files": ["lore/timeline.md", "dialogue/chapter_03_well.md"],
+      "lines": {"lore/timeline.md": [6], "dialogue/chapter_03_well.md": [5]},
+      "keywords": ["沈砚"]
+    },
+    {
+      "id": "BUG-10",
+      "category": "timeline_contradiction",
+      "severity": "high",
+      "description": "人物志说青穗在本次下行前死于窑火且没有复活，第二章纸市却由青穗本人摆摊说话。",
+      "files": ["lore/characters.md", "dialogue/chapter_02_market.md"],
+      "lines": {"lore/characters.md": [13], "dialogue/chapter_02_market.md": [11]},
+      "keywords": ["青穗"]
+    },
+    {
+      "id": "BUG-11",
+      "category": "timeline_contradiction",
+      "severity": "medium",
+      "description": "年表说墨蛾君在灯历 280 年被烧死且没有继任者，首领对话却让墨蛾君本人活着出场。",
+      "files": ["lore/timeline.md", "dialogue/boss_ink_moth.md"],
+      "lines": {"lore/timeline.md": [3], "dialogue/boss_ink_moth.md": [7]},
+      "keywords": ["墨蛾君"]
+    },
+    {
+      "id": "BUG-12",
+      "category": "rule_conflict",
+      "severity": "high",
+      "description": "战斗规则说回合结束灯芯能量清零，成长文档说剩余能量保留到下一回合。",
+      "files": ["design_docs/combat_rules.md", "design_docs/progression.md"],
+      "lines": {"design_docs/combat_rules.md": [7], "design_docs/progression.md": [6]},
+      "keywords": ["能量", "回合"]
+    },
+    {
+      "id": "BUG-13",
+      "category": "rule_conflict",
+      "severity": "medium",
+      "description": "战斗规则说眩晕取消已排队行动且优先级最高，状态文档说眩晕不打断已提交行动且缚灯优先。",
+      "files": ["design_docs/combat_rules.md", "design_docs/status_effects.md"],
+      "lines": {"design_docs/combat_rules.md": [15], "design_docs/status_effects.md": [5]},
+      "keywords": ["眩晕"]
+    },
+    {
+      "id": "BUG-14",
+      "category": "rule_conflict",
+      "severity": "medium",
+      "description": "经济文档规定消耗品堆叠上限是 5，consumables.csv 里灯油的 stack_max 是 9。",
+      "files": ["design_docs/economy.md", "data/items/consumables.csv"],
+      "lines": {"design_docs/economy.md": [6], "data/items/consumables.csv": [2]},
+      "keywords": ["堆叠", "灯油"]
+    },
+    {
+      "id": "BUG-15",
+      "category": "numeric_mismatch",
+      "severity": "low",
+      "description": "势力抄本说纸傀生命值是 40，enemies.json 里 paper_puppet 的 hp 是 65。",
+      "files": ["lore/factions.md", "data/enemies/enemies.json"],
+      "lines": {"lore/factions.md": [15], "data/enemies/enemies.json": [6]},
+      "keywords": ["纸傀", "生命"]
+    },
+    {
+      "id": "BUG-16",
+      "category": "rule_conflict",
+      "severity": "medium",
+      "description": "折步技能说明写可以无视眩晕并移动，状态文档规定眩晕期间禁止一切移动包括折步。",
+      "files": ["data/skills/fold_step.json", "design_docs/status_effects.md"],
+      "lines": {"data/skills/fold_step.json": [7], "design_docs/status_effects.md": [11]},
+      "keywords": ["折步", "眩晕"]
+    }
+  ]
+}
