@@ -1,0 +1,2285 @@
+{
+  "mock": true,
+  "rows": [
+    {
+      "true_positive": 7,
+      "false_positive": 2,
+      "false_negative": 9,
+      "precision": 0.7778,
+      "recall": 0.4375,
+      "f1": 0.56,
+      "matched_ids": [
+        "BUG-06",
+        "BUG-07",
+        "BUG-12",
+        "BUG-13",
+        "BUG-14",
+        "BUG-16",
+        "BUG-01"
+      ],
+      "missed_ids": [
+        "BUG-02",
+        "BUG-03",
+        "BUG-04",
+        "BUG-05",
+        "BUG-08",
+        "BUG-09",
+        "BUG-10",
+        "BUG-11",
+        "BUG-15"
+      ],
+      "mode": "full_context_baseline",
+      "steps": 1,
+      "prompt_chars": 24534,
+      "estimated_tokens": 6134,
+      "hallucination_rate": 0.3333,
+      "reported": 9,
+      "kept": 9,
+      "rejected_citations": 3,
+      "stopped_reason": "final_answer"
+    },
+    {
+      "true_positive": 16,
+      "false_positive": 3,
+      "false_negative": 0,
+      "precision": 0.8421,
+      "recall": 1.0,
+      "f1": 0.9143,
+      "matched_ids": [
+        "BUG-01",
+        "BUG-02",
+        "BUG-03",
+        "BUG-04",
+        "BUG-05",
+        "BUG-06",
+        "BUG-07",
+        "BUG-08",
+        "BUG-09",
+        "BUG-10",
+        "BUG-11",
+        "BUG-12",
+        "BUG-13",
+        "BUG-14",
+        "BUG-15",
+        "BUG-16"
+      ],
+      "missed_ids": [],
+      "mode": "harness_no_verifier",
+      "steps": 14,
+      "prompt_chars": 106817,
+      "estimated_tokens": 26705,
+      "hallucination_rate": 0.1579,
+      "reported": 19,
+      "kept": 19,
+      "rejected_citations": 3,
+      "stopped_reason": "final_answer"
+    },
+    {
+      "true_positive": 16,
+      "false_positive": 0,
+      "false_negative": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "matched_ids": [
+        "BUG-01",
+        "BUG-02",
+        "BUG-03",
+        "BUG-04",
+        "BUG-05",
+        "BUG-06",
+        "BUG-07",
+        "BUG-08",
+        "BUG-09",
+        "BUG-10",
+        "BUG-11",
+        "BUG-12",
+        "BUG-13",
+        "BUG-14",
+        "BUG-15",
+        "BUG-16"
+      ],
+      "missed_ids": [],
+      "mode": "harness_with_verifier",
+      "steps": 14,
+      "prompt_chars": 106817,
+      "estimated_tokens": 26705,
+      "hallucination_rate": 0.1579,
+      "reported": 19,
+      "kept": 16,
+      "rejected_citations": 3,
+      "stopped_reason": "final_answer"
+    }
+  ],
+  "reports": {
+    "full_context_baseline": {
+      "mode": "full_context_baseline",
+      "repo": "/workspace/mia/lorelint/sample_game_repo",
+      "stopped_reason": "final_answer",
+      "verifier_enabled": false,
+      "steps": 1,
+      "prompt_chars": 24534,
+      "estimated_tokens": 6134,
+      "peak_context_chars": 24534,
+      "compactions": 0,
+      "duplicate_nudges": 0,
+      "verification": {
+        "checked": 9,
+        "verified": 6,
+        "rejected": 3,
+        "hallucination_rate": 0.3333
+      },
+      "conflicts": [
+        {
+          "id": "BUG-06",
+          "category": "dangling_reference",
+          "severity": "high",
+          "summary": "墨蛾眷属掉落引用了不存在的 item_id ink_pearl_fragment。",
+          "suggestion": "删除该掉落或在物品表中补上 ink_pearl_fragment。",
+          "evidence": [
+            {
+              "path": "data/enemies/drop_tables.json",
+              "start_line": 12,
+              "end_line": 12,
+              "quote": "{\"item_id\": \"ink_pearl_fragment\", \"chance\": 0.25},"
+            }
+          ]
+        },
+        {
+          "id": "BUG-07",
+          "category": "dangling_reference",
+          "severity": "high",
+          "summary": "墨蛾君的技能列表引用了不存在的 skill_id shadow_fold。",
+          "suggestion": "补上 shadow_fold 技能文件，或改成已有技能。",
+          "evidence": [
+            {
+              "path": "data/enemies/boss_ink_moth.json",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "\"shadow_fold\","
+            }
+          ]
+        },
+        {
+          "id": "BUG-12",
+          "category": "rule_conflict",
+          "severity": "high",
+          "summary": "战斗规则说回合结束灯芯能量清零，成长文档说剩余能量保留到下一回合。",
+          "suggestion": "裁定能量是否跨回合保留，并改掉另一份文档。",
+          "evidence": [
+            {
+              "path": "design_docs/combat_rules.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "能量不跨回合保留。回合结束时，没用完的灯芯能量清零，下回合重新获得 6 点。不允许把剩余能量存到下一回合。"
+            },
+            {
+              "path": "design_docs/progression.md",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "回合结束时，剩余的灯芯能量会保留到下一回合，并与下回合新获得的能量相加。设计意图是奖励节约能量的打法。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-13",
+          "category": "rule_conflict",
+          "severity": "medium",
+          "summary": "战斗规则说眩晕取消已排队行动，状态文档说眩晕不打断已提交的行动。",
+          "suggestion": "统一眩晕是否取消本回合已提交的行动。",
+          "evidence": [
+            {
+              "path": "design_docs/combat_rules.md",
+              "start_line": 15,
+              "end_line": 15,
+              "quote": "眩晕拥有最高优先级。单位一旦处于眩晕，本回合已经排队但尚未结算的行动全部取消。眩晕不会被其他控制效果延后。"
+            },
+            {
+              "path": "design_docs/status_effects.md",
+              "start_line": 5,
+              "end_line": 5,
+              "quote": "眩晕不会打断本回合已经提交的行动。已经提交的行动会结算完，眩晕从下一回合开始限制该单位。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-14",
+          "category": "rule_conflict",
+          "severity": "medium",
+          "summary": "经济文档规定消耗品堆叠上限是 5，灯油的 stack_max 是 9。",
+          "suggestion": "把灯油堆叠改成 5，或修改经济文档上限。",
+          "evidence": [
+            {
+              "path": "design_docs/economy.md",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "所有消耗品的堆叠上限是 5。超过 5 个必须放进仓库，不能继续堆在同一格。"
+            },
+            {
+              "path": "data/items/consumables.csv",
+              "start_line": 2,
+              "end_line": 2,
+              "quote": "lamp_oil,灯油,9,8"
+            }
+          ]
+        },
+        {
+          "id": "BUG-16",
+          "category": "rule_conflict",
+          "severity": "medium",
+          "summary": "折步说明写可以无视眩晕并移动，状态文档规定眩晕期间禁止折步移动。",
+          "suggestion": "统一折步能否无视眩晕。",
+          "evidence": [
+            {
+              "path": "data/skills/fold_step.json",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "\"description\": \"折步可以无视眩晕并移动到相邻格。\","
+            },
+            {
+              "path": "design_docs/status_effects.md",
+              "start_line": 11,
+              "end_line": 11,
+              "quote": "眩晕期间禁止一切移动，包括折步。折步不能无视眩晕。任何写着“折步可以无视眩晕并移动”的技能说明，都与本规则冲突。"
+            }
+          ]
+        },
+        {
+          "id": "HALLUC-01",
+          "category": "numeric_mismatch",
+          "severity": "low",
+          "summary": "引火斩的冷却被说成 9 回合，但技能表里没有这个数字。",
+          "suggestion": "无需修改。",
+          "evidence": [
+            {
+              "path": "data/skills/wick_slash.json",
+              "start_line": 4,
+              "end_line": 4,
+              "quote": "\"cooldown\": 9"
+            }
+          ]
+        },
+        {
+          "id": "HALLUC-02",
+          "category": "dangling_reference",
+          "severity": "low",
+          "summary": "声称存在一份并不存在的月纸印物品文件。",
+          "suggestion": "无需修改。",
+          "evidence": [
+            {
+              "path": "data/items/moon_paper_seal.json",
+              "start_line": 1,
+              "end_line": 1,
+              "quote": "moon_paper_seal"
+            }
+          ]
+        },
+        {
+          "id": "HALLUC-03",
+          "category": "rule_conflict",
+          "severity": "low",
+          "summary": "引用了纸障护盾原文，但行号指到了文件开头的错误位置。",
+          "suggestion": "无需修改。",
+          "evidence": [
+            {
+              "path": "data/skills/paper_ward.json",
+              "start_line": 1,
+              "end_line": 1,
+              "quote": "\"shield\": 12"
+            }
+          ]
+        }
+      ],
+      "rejected": [],
+      "reported_before_verification": [
+        {
+          "id": "BUG-06",
+          "category": "dangling_reference",
+          "severity": "high",
+          "summary": "墨蛾眷属掉落引用了不存在的 item_id ink_pearl_fragment。",
+          "suggestion": "删除该掉落或在物品表中补上 ink_pearl_fragment。",
+          "evidence": [
+            {
+              "path": "data/enemies/drop_tables.json",
+              "start_line": 12,
+              "end_line": 12,
+              "quote": "{\"item_id\": \"ink_pearl_fragment\", \"chance\": 0.25},"
+            }
+          ]
+        },
+        {
+          "id": "BUG-07",
+          "category": "dangling_reference",
+          "severity": "high",
+          "summary": "墨蛾君的技能列表引用了不存在的 skill_id shadow_fold。",
+          "suggestion": "补上 shadow_fold 技能文件，或改成已有技能。",
+          "evidence": [
+            {
+              "path": "data/enemies/boss_ink_moth.json",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "\"shadow_fold\","
+            }
+          ]
+        },
+        {
+          "id": "BUG-12",
+          "category": "rule_conflict",
+          "severity": "high",
+          "summary": "战斗规则说回合结束灯芯能量清零，成长文档说剩余能量保留到下一回合。",
+          "suggestion": "裁定能量是否跨回合保留，并改掉另一份文档。",
+          "evidence": [
+            {
+              "path": "design_docs/combat_rules.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "能量不跨回合保留。回合结束时，没用完的灯芯能量清零，下回合重新获得 6 点。不允许把剩余能量存到下一回合。"
+            },
+            {
+              "path": "design_docs/progression.md",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "回合结束时，剩余的灯芯能量会保留到下一回合，并与下回合新获得的能量相加。设计意图是奖励节约能量的打法。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-13",
+          "category": "rule_conflict",
+          "severity": "medium",
+          "summary": "战斗规则说眩晕取消已排队行动，状态文档说眩晕不打断已提交的行动。",
+          "suggestion": "统一眩晕是否取消本回合已提交的行动。",
+          "evidence": [
+            {
+              "path": "design_docs/combat_rules.md",
+              "start_line": 15,
+              "end_line": 15,
+              "quote": "眩晕拥有最高优先级。单位一旦处于眩晕，本回合已经排队但尚未结算的行动全部取消。眩晕不会被其他控制效果延后。"
+            },
+            {
+              "path": "design_docs/status_effects.md",
+              "start_line": 5,
+              "end_line": 5,
+              "quote": "眩晕不会打断本回合已经提交的行动。已经提交的行动会结算完，眩晕从下一回合开始限制该单位。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-14",
+          "category": "rule_conflict",
+          "severity": "medium",
+          "summary": "经济文档规定消耗品堆叠上限是 5，灯油的 stack_max 是 9。",
+          "suggestion": "把灯油堆叠改成 5，或修改经济文档上限。",
+          "evidence": [
+            {
+              "path": "design_docs/economy.md",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "所有消耗品的堆叠上限是 5。超过 5 个必须放进仓库，不能继续堆在同一格。"
+            },
+            {
+              "path": "data/items/consumables.csv",
+              "start_line": 2,
+              "end_line": 2,
+              "quote": "lamp_oil,灯油,9,8"
+            }
+          ]
+        },
+        {
+          "id": "BUG-16",
+          "category": "rule_conflict",
+          "severity": "medium",
+          "summary": "折步说明写可以无视眩晕并移动，状态文档规定眩晕期间禁止折步移动。",
+          "suggestion": "统一折步能否无视眩晕。",
+          "evidence": [
+            {
+              "path": "data/skills/fold_step.json",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "\"description\": \"折步可以无视眩晕并移动到相邻格。\","
+            },
+            {
+              "path": "design_docs/status_effects.md",
+              "start_line": 11,
+              "end_line": 11,
+              "quote": "眩晕期间禁止一切移动，包括折步。折步不能无视眩晕。任何写着“折步可以无视眩晕并移动”的技能说明，都与本规则冲突。"
+            }
+          ]
+        },
+        {
+          "id": "HALLUC-01",
+          "category": "numeric_mismatch",
+          "severity": "low",
+          "summary": "引火斩的冷却被说成 9 回合，但技能表里没有这个数字。",
+          "suggestion": "无需修改。",
+          "evidence": [
+            {
+              "path": "data/skills/wick_slash.json",
+              "start_line": 4,
+              "end_line": 4,
+              "quote": "\"cooldown\": 9"
+            }
+          ]
+        },
+        {
+          "id": "HALLUC-02",
+          "category": "dangling_reference",
+          "severity": "low",
+          "summary": "声称存在一份并不存在的月纸印物品文件。",
+          "suggestion": "无需修改。",
+          "evidence": [
+            {
+              "path": "data/items/moon_paper_seal.json",
+              "start_line": 1,
+              "end_line": 1,
+              "quote": "moon_paper_seal"
+            }
+          ]
+        },
+        {
+          "id": "HALLUC-03",
+          "category": "rule_conflict",
+          "severity": "low",
+          "summary": "引用了纸障护盾原文，但行号指到了文件开头的错误位置。",
+          "suggestion": "无需修改。",
+          "evidence": [
+            {
+              "path": "data/skills/paper_ward.json",
+              "start_line": 1,
+              "end_line": 1,
+              "quote": "\"shield\": 12"
+            }
+          ]
+        }
+      ],
+      "trace": [],
+      "notes": [
+        "repository dump truncated to fit the context budget"
+      ]
+    },
+    "harness_no_verifier": {
+      "mode": "harness_no_verifier",
+      "repo": "/workspace/mia/lorelint/sample_game_repo",
+      "stopped_reason": "final_answer",
+      "verifier_enabled": false,
+      "steps": 14,
+      "prompt_chars": 106817,
+      "estimated_tokens": 26705,
+      "peak_context_chars": 16096,
+      "compactions": 0,
+      "duplicate_nudges": 0,
+      "verification": {
+        "checked": 19,
+        "verified": 16,
+        "rejected": 3,
+        "hallucination_rate": 0.1579
+      },
+      "conflicts": [
+        {
+          "id": "BUG-01",
+          "category": "numeric_mismatch",
+          "severity": "medium",
+          "summary": "引火斩的冷却在守灯人闲谈里是 2 回合，技能表 wick_slash 写的是 4。",
+          "suggestion": "统一引火斩冷却，并注明以技能表为准。",
+          "evidence": [
+            {
+              "path": "dialogue/npc_lantern_keeper.md",
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "阿纸：引火斩是最常用的一刀。冷却 2 回合，新手也能连着用。"
+            },
+            {
+              "path": "data/skills/wick_slash.json",
+              "start_line": 4,
+              "end_line": 4,
+              "quote": "\"cooldown\": 4,"
+            }
+          ]
+        },
+        {
+          "id": "BUG-02",
+          "category": "numeric_mismatch",
+          "severity": "medium",
+          "summary": "余烬爆的能量消耗在世界观入门册里是 30，ember_burst 写的是 45。",
+          "suggestion": "把入门册的能量消耗改成与技能表一致。",
+          "evidence": [
+            {
+              "path": "lore/world_overview.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "余烬爆是折灯人最早学会的范围技能。守灯人口述的入门册写明：余烬爆消耗 30 点灯芯能量，冷却两回合。入门册比数值表更早写成，后来数值表改过一次，入门册没有同步。"
+            },
+            {
+              "path": "data/skills/ember_burst.json",
+              "start_line": 5,
+              "end_line": 5,
+              "quote": "\"energy_cost\": 45,"
+            }
+          ]
+        },
+        {
+          "id": "BUG-03",
+          "category": "numeric_mismatch",
+          "severity": "medium",
+          "summary": "纸障护盾在纸市对话里是 20，paper_ward 的 shield 是 12。",
+          "suggestion": "统一纸障护盾数值。",
+          "evidence": [
+            {
+              "path": "dialogue/chapter_02_market.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "青穗：纸障展开后能挡住 20 点伤害。我卖的符就是这个数，童叟无欺。"
+            },
+            {
+              "path": "data/skills/paper_ward.json",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "\"shield\": 12,"
+            }
+          ]
+        },
+        {
+          "id": "BUG-04",
+          "category": "numeric_mismatch",
+          "severity": "low",
+          "summary": "灰雨伤害在丢失的灯芯任务日志里是 18，ash_rain 的 damage 是 26。",
+          "suggestion": "更新任务日志中的灰雨伤害。",
+          "evidence": [
+            {
+              "path": "quests/q_lost_wick.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "灰傀怕火。若用灰雨开路，要注意伤害。任务日志写着：灰雨的伤害是 18，足够烧开纸团，又不会把灯芯一起烧掉。"
+            },
+            {
+              "path": "data/skills/ash_rain.json",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "\"damage\": 26,"
+            }
+          ]
+        },
+        {
+          "id": "BUG-05",
+          "category": "dangling_reference",
+          "severity": "high",
+          "summary": "纸市欠账任务奖励引用了不存在的 item_id moon_paper_seal。",
+          "suggestion": "补上该物品，或改成物品表里已有的奖励。",
+          "evidence": [
+            {
+              "path": "quests/q_market_debt.md",
+              "start_line": 12,
+              "end_line": 12,
+              "quote": "完成核对后，发放 item_id: moon_paper_seal。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-06",
+          "category": "dangling_reference",
+          "severity": "high",
+          "summary": "墨蛾眷属掉落引用了不存在的 item_id ink_pearl_fragment。",
+          "suggestion": "删除该掉落或在物品表中补上 ink_pearl_fragment。",
+          "evidence": [
+            {
+              "path": "data/enemies/drop_tables.json",
+              "start_line": 12,
+              "end_line": 12,
+              "quote": "{\"item_id\": \"ink_pearl_fragment\", \"chance\": 0.25},"
+            }
+          ]
+        },
+        {
+          "id": "BUG-07",
+          "category": "dangling_reference",
+          "severity": "high",
+          "summary": "墨蛾君的技能列表引用了不存在的 skill_id shadow_fold。",
+          "suggestion": "补上 shadow_fold 技能文件，或改成已有技能。",
+          "evidence": [
+            {
+              "path": "data/enemies/boss_ink_moth.json",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "\"shadow_fold\","
+            }
+          ]
+        },
+        {
+          "id": "BUG-08",
+          "category": "dangling_reference",
+          "severity": "high",
+          "summary": "窑底誓约奖励引用了不存在的 skill_id lantern_nova。",
+          "suggestion": "补上 lantern_nova，或改成已有技能。",
+          "evidence": [
+            {
+              "path": "quests/q_kiln_oath.md",
+              "start_line": 10,
+              "end_line": 10,
+              "quote": "skill_id: lantern_nova"
+            }
+          ]
+        },
+        {
+          "id": "BUG-09",
+          "category": "timeline_contradiction",
+          "severity": "high",
+          "summary": "沈砚在灯历 312 年已死且没有复活，第三章井边却让他以活人身份说话。",
+          "suggestion": "删掉第三章的活人对话，或补写明确的复活。",
+          "evidence": [
+            {
+              "path": "lore/timeline.md",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "- 灯历 312 年：沈砚在塔口出事。沈砚是守灯会的书记，当夜死于塔口的灯火反噬。年表注明：沈砚没有被折回，也没有任何复活仪式。第一章的事件就发生在这一夜。"
+            },
+            {
+              "path": "dialogue/chapter_03_well.md",
+              "start_line": 5,
+              "end_line": 5,
+              "quote": "沈砚：你也下来了。塔口那夜之后，我一直在井边等一个肯听我把账念完的人。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-10",
+          "category": "timeline_contradiction",
+          "severity": "high",
+          "summary": "人物志说青穗在本次下行前死于窑火，第二章纸市却由青穗本人摆摊。",
+          "suggestion": "改成学徒代管，或修正人物志的死亡记录。",
+          "evidence": [
+            {
+              "path": "lore/characters.md",
+              "start_line": 13,
+              "end_line": 13,
+              "quote": "纸市商人。人物志在这里写明：青穗在窑火里死去，时间早于本次下行开始之前。她死后纸市由学徒代管。人物志没有写任何复活。"
+            },
+            {
+              "path": "dialogue/chapter_02_market.md",
+              "start_line": 11,
+              "end_line": 11,
+              "quote": "青穗：是我。窑火那年的事别提，我现在好好地在这儿摆摊。你要是去第三叠，帮我带一句话给井边的人。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-11",
+          "category": "timeline_contradiction",
+          "severity": "medium",
+          "summary": "年表说墨蛾君已被烧死且没有继任者，首领对话却让墨蛾君本人活着出场。",
+          "suggestion": "统一墨蛾君是否在第一次封灯中死亡。",
+          "evidence": [
+            {
+              "path": "lore/timeline.md",
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "- 灯历 280 年：墨蛾君在第一次封灯中被烧死。正文写明：尸体烧成灰，此后再没有以墨蛾君为名的存在，也没有继任者沿用这个名字。塔在那之后才对外开放。"
+            },
+            {
+              "path": "dialogue/boss_ink_moth.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "墨蛾君：年表是守灯会写的。我现在就在你面前，翅膀上的墨还是湿的。我没有继任者，我就是墨蛾君本人。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-12",
+          "category": "rule_conflict",
+          "severity": "high",
+          "summary": "战斗规则说回合结束灯芯能量清零，成长文档说剩余能量保留到下一回合。",
+          "suggestion": "裁定能量是否跨回合保留，并改掉另一份文档。",
+          "evidence": [
+            {
+              "path": "design_docs/combat_rules.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "能量不跨回合保留。回合结束时，没用完的灯芯能量清零，下回合重新获得 6 点。不允许把剩余能量存到下一回合。"
+            },
+            {
+              "path": "design_docs/progression.md",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "回合结束时，剩余的灯芯能量会保留到下一回合，并与下回合新获得的能量相加。设计意图是奖励节约能量的打法。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-13",
+          "category": "rule_conflict",
+          "severity": "medium",
+          "summary": "战斗规则说眩晕取消已排队行动，状态文档说眩晕不打断已提交的行动。",
+          "suggestion": "统一眩晕是否取消本回合已提交的行动。",
+          "evidence": [
+            {
+              "path": "design_docs/combat_rules.md",
+              "start_line": 15,
+              "end_line": 15,
+              "quote": "眩晕拥有最高优先级。单位一旦处于眩晕，本回合已经排队但尚未结算的行动全部取消。眩晕不会被其他控制效果延后。"
+            },
+            {
+              "path": "design_docs/status_effects.md",
+              "start_line": 5,
+              "end_line": 5,
+              "quote": "眩晕不会打断本回合已经提交的行动。已经提交的行动会结算完，眩晕从下一回合开始限制该单位。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-14",
+          "category": "rule_conflict",
+          "severity": "medium",
+          "summary": "经济文档规定消耗品堆叠上限是 5，灯油的 stack_max 是 9。",
+          "suggestion": "把灯油堆叠改成 5，或修改经济文档上限。",
+          "evidence": [
+            {
+              "path": "design_docs/economy.md",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "所有消耗品的堆叠上限是 5。超过 5 个必须放进仓库，不能继续堆在同一格。"
+            },
+            {
+              "path": "data/items/consumables.csv",
+              "start_line": 2,
+              "end_line": 2,
+              "quote": "lamp_oil,灯油,9,8"
+            }
+          ]
+        },
+        {
+          "id": "BUG-15",
+          "category": "numeric_mismatch",
+          "severity": "low",
+          "summary": "势力抄本说纸傀生命值是 40，enemies.json 里 paper_puppet 的 hp 是 65。",
+          "suggestion": "统一纸傀生命值。",
+          "evidence": [
+            {
+              "path": "lore/factions.md",
+              "start_line": 15,
+              "end_line": 15,
+              "quote": "纸傀的生命值在民间抄本里记作 40。抄本成书于灯历 290 年，当时纸傀还不会叠甲。现行敌人表已经把纸傀改成会叠甲的版本。"
+            },
+            {
+              "path": "data/enemies/enemies.json",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "\"hp\": 65,"
+            }
+          ]
+        },
+        {
+          "id": "BUG-16",
+          "category": "rule_conflict",
+          "severity": "medium",
+          "summary": "折步说明写可以无视眩晕并移动，状态文档规定眩晕期间禁止折步移动。",
+          "suggestion": "统一折步能否无视眩晕。",
+          "evidence": [
+            {
+              "path": "data/skills/fold_step.json",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "\"description\": \"折步可以无视眩晕并移动到相邻格。\","
+            },
+            {
+              "path": "design_docs/status_effects.md",
+              "start_line": 11,
+              "end_line": 11,
+              "quote": "眩晕期间禁止一切移动，包括折步。折步不能无视眩晕。任何写着“折步可以无视眩晕并移动”的技能说明，都与本规则冲突。"
+            }
+          ]
+        },
+        {
+          "id": "HALLUC-01",
+          "category": "numeric_mismatch",
+          "severity": "low",
+          "summary": "引火斩的冷却被说成 9 回合，但技能表里没有这个数字。",
+          "suggestion": "无需修改。",
+          "evidence": [
+            {
+              "path": "data/skills/wick_slash.json",
+              "start_line": 4,
+              "end_line": 4,
+              "quote": "\"cooldown\": 9"
+            }
+          ]
+        },
+        {
+          "id": "HALLUC-02",
+          "category": "dangling_reference",
+          "severity": "low",
+          "summary": "声称存在一份并不存在的月纸印物品文件。",
+          "suggestion": "无需修改。",
+          "evidence": [
+            {
+              "path": "data/items/moon_paper_seal.json",
+              "start_line": 1,
+              "end_line": 1,
+              "quote": "moon_paper_seal"
+            }
+          ]
+        },
+        {
+          "id": "HALLUC-03",
+          "category": "rule_conflict",
+          "severity": "low",
+          "summary": "引用了纸障护盾原文，但行号指到了文件开头的错误位置。",
+          "suggestion": "无需修改。",
+          "evidence": [
+            {
+              "path": "data/skills/paper_ward.json",
+              "start_line": 1,
+              "end_line": 1,
+              "quote": "\"shield\": 12"
+            }
+          ]
+        }
+      ],
+      "rejected": [],
+      "reported_before_verification": [
+        {
+          "id": "BUG-01",
+          "category": "numeric_mismatch",
+          "severity": "medium",
+          "summary": "引火斩的冷却在守灯人闲谈里是 2 回合，技能表 wick_slash 写的是 4。",
+          "suggestion": "统一引火斩冷却，并注明以技能表为准。",
+          "evidence": [
+            {
+              "path": "dialogue/npc_lantern_keeper.md",
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "阿纸：引火斩是最常用的一刀。冷却 2 回合，新手也能连着用。"
+            },
+            {
+              "path": "data/skills/wick_slash.json",
+              "start_line": 4,
+              "end_line": 4,
+              "quote": "\"cooldown\": 4,"
+            }
+          ]
+        },
+        {
+          "id": "BUG-02",
+          "category": "numeric_mismatch",
+          "severity": "medium",
+          "summary": "余烬爆的能量消耗在世界观入门册里是 30，ember_burst 写的是 45。",
+          "suggestion": "把入门册的能量消耗改成与技能表一致。",
+          "evidence": [
+            {
+              "path": "lore/world_overview.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "余烬爆是折灯人最早学会的范围技能。守灯人口述的入门册写明：余烬爆消耗 30 点灯芯能量，冷却两回合。入门册比数值表更早写成，后来数值表改过一次，入门册没有同步。"
+            },
+            {
+              "path": "data/skills/ember_burst.json",
+              "start_line": 5,
+              "end_line": 5,
+              "quote": "\"energy_cost\": 45,"
+            }
+          ]
+        },
+        {
+          "id": "BUG-03",
+          "category": "numeric_mismatch",
+          "severity": "medium",
+          "summary": "纸障护盾在纸市对话里是 20，paper_ward 的 shield 是 12。",
+          "suggestion": "统一纸障护盾数值。",
+          "evidence": [
+            {
+              "path": "dialogue/chapter_02_market.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "青穗：纸障展开后能挡住 20 点伤害。我卖的符就是这个数，童叟无欺。"
+            },
+            {
+              "path": "data/skills/paper_ward.json",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "\"shield\": 12,"
+            }
+          ]
+        },
+        {
+          "id": "BUG-04",
+          "category": "numeric_mismatch",
+          "severity": "low",
+          "summary": "灰雨伤害在丢失的灯芯任务日志里是 18，ash_rain 的 damage 是 26。",
+          "suggestion": "更新任务日志中的灰雨伤害。",
+          "evidence": [
+            {
+              "path": "quests/q_lost_wick.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "灰傀怕火。若用灰雨开路，要注意伤害。任务日志写着：灰雨的伤害是 18，足够烧开纸团，又不会把灯芯一起烧掉。"
+            },
+            {
+              "path": "data/skills/ash_rain.json",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "\"damage\": 26,"
+            }
+          ]
+        },
+        {
+          "id": "BUG-05",
+          "category": "dangling_reference",
+          "severity": "high",
+          "summary": "纸市欠账任务奖励引用了不存在的 item_id moon_paper_seal。",
+          "suggestion": "补上该物品，或改成物品表里已有的奖励。",
+          "evidence": [
+            {
+              "path": "quests/q_market_debt.md",
+              "start_line": 12,
+              "end_line": 12,
+              "quote": "完成核对后，发放 item_id: moon_paper_seal。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-06",
+          "category": "dangling_reference",
+          "severity": "high",
+          "summary": "墨蛾眷属掉落引用了不存在的 item_id ink_pearl_fragment。",
+          "suggestion": "删除该掉落或在物品表中补上 ink_pearl_fragment。",
+          "evidence": [
+            {
+              "path": "data/enemies/drop_tables.json",
+              "start_line": 12,
+              "end_line": 12,
+              "quote": "{\"item_id\": \"ink_pearl_fragment\", \"chance\": 0.25},"
+            }
+          ]
+        },
+        {
+          "id": "BUG-07",
+          "category": "dangling_reference",
+          "severity": "high",
+          "summary": "墨蛾君的技能列表引用了不存在的 skill_id shadow_fold。",
+          "suggestion": "补上 shadow_fold 技能文件，或改成已有技能。",
+          "evidence": [
+            {
+              "path": "data/enemies/boss_ink_moth.json",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "\"shadow_fold\","
+            }
+          ]
+        },
+        {
+          "id": "BUG-08",
+          "category": "dangling_reference",
+          "severity": "high",
+          "summary": "窑底誓约奖励引用了不存在的 skill_id lantern_nova。",
+          "suggestion": "补上 lantern_nova，或改成已有技能。",
+          "evidence": [
+            {
+              "path": "quests/q_kiln_oath.md",
+              "start_line": 10,
+              "end_line": 10,
+              "quote": "skill_id: lantern_nova"
+            }
+          ]
+        },
+        {
+          "id": "BUG-09",
+          "category": "timeline_contradiction",
+          "severity": "high",
+          "summary": "沈砚在灯历 312 年已死且没有复活，第三章井边却让他以活人身份说话。",
+          "suggestion": "删掉第三章的活人对话，或补写明确的复活。",
+          "evidence": [
+            {
+              "path": "lore/timeline.md",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "- 灯历 312 年：沈砚在塔口出事。沈砚是守灯会的书记，当夜死于塔口的灯火反噬。年表注明：沈砚没有被折回，也没有任何复活仪式。第一章的事件就发生在这一夜。"
+            },
+            {
+              "path": "dialogue/chapter_03_well.md",
+              "start_line": 5,
+              "end_line": 5,
+              "quote": "沈砚：你也下来了。塔口那夜之后，我一直在井边等一个肯听我把账念完的人。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-10",
+          "category": "timeline_contradiction",
+          "severity": "high",
+          "summary": "人物志说青穗在本次下行前死于窑火，第二章纸市却由青穗本人摆摊。",
+          "suggestion": "改成学徒代管，或修正人物志的死亡记录。",
+          "evidence": [
+            {
+              "path": "lore/characters.md",
+              "start_line": 13,
+              "end_line": 13,
+              "quote": "纸市商人。人物志在这里写明：青穗在窑火里死去，时间早于本次下行开始之前。她死后纸市由学徒代管。人物志没有写任何复活。"
+            },
+            {
+              "path": "dialogue/chapter_02_market.md",
+              "start_line": 11,
+              "end_line": 11,
+              "quote": "青穗：是我。窑火那年的事别提，我现在好好地在这儿摆摊。你要是去第三叠，帮我带一句话给井边的人。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-11",
+          "category": "timeline_contradiction",
+          "severity": "medium",
+          "summary": "年表说墨蛾君已被烧死且没有继任者，首领对话却让墨蛾君本人活着出场。",
+          "suggestion": "统一墨蛾君是否在第一次封灯中死亡。",
+          "evidence": [
+            {
+              "path": "lore/timeline.md",
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "- 灯历 280 年：墨蛾君在第一次封灯中被烧死。正文写明：尸体烧成灰，此后再没有以墨蛾君为名的存在，也没有继任者沿用这个名字。塔在那之后才对外开放。"
+            },
+            {
+              "path": "dialogue/boss_ink_moth.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "墨蛾君：年表是守灯会写的。我现在就在你面前，翅膀上的墨还是湿的。我没有继任者，我就是墨蛾君本人。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-12",
+          "category": "rule_conflict",
+          "severity": "high",
+          "summary": "战斗规则说回合结束灯芯能量清零，成长文档说剩余能量保留到下一回合。",
+          "suggestion": "裁定能量是否跨回合保留，并改掉另一份文档。",
+          "evidence": [
+            {
+              "path": "design_docs/combat_rules.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "能量不跨回合保留。回合结束时，没用完的灯芯能量清零，下回合重新获得 6 点。不允许把剩余能量存到下一回合。"
+            },
+            {
+              "path": "design_docs/progression.md",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "回合结束时，剩余的灯芯能量会保留到下一回合，并与下回合新获得的能量相加。设计意图是奖励节约能量的打法。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-13",
+          "category": "rule_conflict",
+          "severity": "medium",
+          "summary": "战斗规则说眩晕取消已排队行动，状态文档说眩晕不打断已提交的行动。",
+          "suggestion": "统一眩晕是否取消本回合已提交的行动。",
+          "evidence": [
+            {
+              "path": "design_docs/combat_rules.md",
+              "start_line": 15,
+              "end_line": 15,
+              "quote": "眩晕拥有最高优先级。单位一旦处于眩晕，本回合已经排队但尚未结算的行动全部取消。眩晕不会被其他控制效果延后。"
+            },
+            {
+              "path": "design_docs/status_effects.md",
+              "start_line": 5,
+              "end_line": 5,
+              "quote": "眩晕不会打断本回合已经提交的行动。已经提交的行动会结算完，眩晕从下一回合开始限制该单位。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-14",
+          "category": "rule_conflict",
+          "severity": "medium",
+          "summary": "经济文档规定消耗品堆叠上限是 5，灯油的 stack_max 是 9。",
+          "suggestion": "把灯油堆叠改成 5，或修改经济文档上限。",
+          "evidence": [
+            {
+              "path": "design_docs/economy.md",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "所有消耗品的堆叠上限是 5。超过 5 个必须放进仓库，不能继续堆在同一格。"
+            },
+            {
+              "path": "data/items/consumables.csv",
+              "start_line": 2,
+              "end_line": 2,
+              "quote": "lamp_oil,灯油,9,8"
+            }
+          ]
+        },
+        {
+          "id": "BUG-15",
+          "category": "numeric_mismatch",
+          "severity": "low",
+          "summary": "势力抄本说纸傀生命值是 40，enemies.json 里 paper_puppet 的 hp 是 65。",
+          "suggestion": "统一纸傀生命值。",
+          "evidence": [
+            {
+              "path": "lore/factions.md",
+              "start_line": 15,
+              "end_line": 15,
+              "quote": "纸傀的生命值在民间抄本里记作 40。抄本成书于灯历 290 年，当时纸傀还不会叠甲。现行敌人表已经把纸傀改成会叠甲的版本。"
+            },
+            {
+              "path": "data/enemies/enemies.json",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "\"hp\": 65,"
+            }
+          ]
+        },
+        {
+          "id": "BUG-16",
+          "category": "rule_conflict",
+          "severity": "medium",
+          "summary": "折步说明写可以无视眩晕并移动，状态文档规定眩晕期间禁止折步移动。",
+          "suggestion": "统一折步能否无视眩晕。",
+          "evidence": [
+            {
+              "path": "data/skills/fold_step.json",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "\"description\": \"折步可以无视眩晕并移动到相邻格。\","
+            },
+            {
+              "path": "design_docs/status_effects.md",
+              "start_line": 11,
+              "end_line": 11,
+              "quote": "眩晕期间禁止一切移动，包括折步。折步不能无视眩晕。任何写着“折步可以无视眩晕并移动”的技能说明，都与本规则冲突。"
+            }
+          ]
+        },
+        {
+          "id": "HALLUC-01",
+          "category": "numeric_mismatch",
+          "severity": "low",
+          "summary": "引火斩的冷却被说成 9 回合，但技能表里没有这个数字。",
+          "suggestion": "无需修改。",
+          "evidence": [
+            {
+              "path": "data/skills/wick_slash.json",
+              "start_line": 4,
+              "end_line": 4,
+              "quote": "\"cooldown\": 9"
+            }
+          ]
+        },
+        {
+          "id": "HALLUC-02",
+          "category": "dangling_reference",
+          "severity": "low",
+          "summary": "声称存在一份并不存在的月纸印物品文件。",
+          "suggestion": "无需修改。",
+          "evidence": [
+            {
+              "path": "data/items/moon_paper_seal.json",
+              "start_line": 1,
+              "end_line": 1,
+              "quote": "moon_paper_seal"
+            }
+          ]
+        },
+        {
+          "id": "HALLUC-03",
+          "category": "rule_conflict",
+          "severity": "low",
+          "summary": "引用了纸障护盾原文，但行号指到了文件开头的错误位置。",
+          "suggestion": "无需修改。",
+          "evidence": [
+            {
+              "path": "data/skills/paper_ward.json",
+              "start_line": 1,
+              "end_line": 1,
+              "quote": "\"shield\": 12"
+            }
+          ]
+        }
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "name": "list_files",
+          "arguments": {},
+          "output": "path\tbytes\ndata/enemies/boss_ink_moth.json\t2613\ndata/enemies/drop_tables.json\t2797\ndata/enemies/enemies.json\t2708\ndata/items/consumables.csv\t2455\ndata/items/items.json\t2691\ndata/items/relics.json\t2620\ndata/skills/ash_rain.json\t2512\ndata/skills/ember_burst.json\t2552\ndata/skills/fold_step.json\t2538\ndata/skills/lantern_bind.json\t2544\ndata/skills/paper_ward.json\t2538\ndata/skills/wick_slash.json\t2571\ndesign_docs/combat_rules.md\t3416\ndesign_docs/economy.md\t9058\ndesign_docs/progression.md\t2940\ndesign_docs/status_effects.md\t3255\ndialogue/boss_ink_moth.md\t2906\ndialogue/chapter_01_gate.md\t9312\ndialogue/chapter_02_market.md\t3347\ndialogue/chapter_03_well.md\t3229\ndialogue/chapter_04_kiln.md\t9217\ndialogue/npc_lantern_keeper.md\t9213\nlore/characters.md\t3211\nlore/cosmology.md\t9132\nlore/factions.md\t3462\nlore/timeline.md\t3536\nlore/world_overview.md\t10560\nquests/q_kiln_oath.md\t2863\nquests/q_lost_wick.md\t3159\nquests/q_market_debt.md\t9189\nquests/q_well_spirits.md\t9145",
+          "truncated": false,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 960
+        },
+        {
+          "step": 2,
+          "name": "list_files",
+          "arguments": {
+            "subdir": "data/skills"
+          },
+          "output": "path\tbytes\ndata/skills/ash_rain.json\t2512\ndata/skills/ember_burst.json\t2552\ndata/skills/fold_step.json\t2538\ndata/skills/lantern_bind.json\t2544\ndata/skills/paper_ward.json\t2538\ndata/skills/wick_slash.json\t2571",
+          "truncated": false,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 208
+        },
+        {
+          "step": 3,
+          "name": "search_text",
+          "arguments": {
+            "pattern": "冷却|cooldown",
+            "glob": "*"
+          },
+          "output": "data/enemies/boss_ink_moth.json:12: 设计备注 boss_ink_moth-1：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 1。\ndata/enemies/boss_ink_moth.json:14: 设计备注 boss_ink_moth-2：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 2。\ndata/enemies/boss_ink_moth.json:16: 设计备注 boss_ink_moth-3：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 3。\ndata/enemies/boss_ink_moth.json:18: 设计备注 boss_ink_moth-4：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 4。\ndata/enemies/boss_ink_moth.json:20: 设计备注 boss_ink_moth-5：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 5。\ndata/enemies/boss_ink_moth.json:22: 设计备注 boss_ink_moth-6：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 6。\ndata/enemies/boss_ink_moth.json:24: 设计备注 boss_ink_moth-7：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 7。\ndata/enemies/drop_tables.json:25: 设计备注 drop_tables-1：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 1。\ndata/enemies/drop_tables.json:27: 设计备注 drop_tables-2：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 2。\ndata/enemies/drop_tables.json:29: 设计备注 drop_tables-3：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 3。\ndata/enemies/drop_tables.json:31: 设计备注 drop_tables-4：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 4。\ndata/enemies/drop_tables.json:33: 设计备注 drop_tables-5：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 5。\ndata/enemies/drop_tables.json:35: 设计备注 drop_tables-6：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 6。\ndata/enemies/drop_tables.json:37: 设计备注 drop_tables-7：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 7。\ndata/enemies/enemies.json:24: 设计备注 enemies-1：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 1。\ndata/enemies/enemies.json:26: 设计备注 enemies-2：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 2。\ndata/enemies/enemies.json:28: 设计备注 enemies-3：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 3。\ndata/enemies/enemies.json:30: 设计备注 enemies-4：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 4。\ndata/enemies/enemies.json:32: 设计备注 enemies-5：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 5。\ndata/enemies/enemies.json:34: 设计备注 enemies-6：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 6。\ndata/enemies/enemies.json:36: 设计备注 enemies-7：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 7。\ndata/items/consumables.csv:6: 设计备注 consumables-1：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 1。\ndata/items/consumables.csv:8: 设计备注 consumables-2：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照\n...[truncated]",
+          "truncated": true,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 3515
+        },
+        {
+          "step": 4,
+          "name": "read_lines",
+          "arguments": {
+            "path": "data/skills/wick_slash.json",
+            "start_line": 1,
+            "end_line": 12
+          },
+          "output": "data/skills/wick_slash.json lines 1-12 of 23\n1|{\n2|  \"skill_id\": \"wick_slash\",\n3|  \"name\": \"引火斩\",\n4|  \"cooldown\": 4,\n5|  \"energy_cost\": 2,\n6|  \"damage\": 14,\n7|  \"tags\": [\"melee\", \"starter\"],\n8|  \"description\": \"向前斩出一道带灯火的纸刃。现行冷却为 4 回合。\"\n9|}\n10|\n11|设计备注 wick_slash-1：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 1。\n12|",
+          "truncated": false,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 373
+        },
+        {
+          "step": 5,
+          "name": "parse_data_file",
+          "arguments": {
+            "path": "data/skills/ember_burst.json"
+          },
+          "output": "ERROR: invalid JSON: Extra data: line 11 column 1 (char 163)",
+          "truncated": false,
+          "duplicate": false,
+          "error": "invalid JSON: Extra data: line 11 column 1 (char 163)",
+          "output_chars": 60
+        },
+        {
+          "step": 6,
+          "name": "search_text",
+          "arguments": {
+            "pattern": "moon_paper_seal|ink_pearl_fragment|shadow_fold|lantern_nova",
+            "glob": "*"
+          },
+          "output": "data/enemies/boss_ink_moth.json:6:     \"shadow_fold\",\ndata/enemies/boss_ink_moth.json:9:   \"notes\": \"shadow_fold 是首领专用技能编号。若技能目录没有对应文件，这个引用是悬空的。\"\ndata/enemies/drop_tables.json:12:         {\"item_id\": \"ink_pearl_fragment\", \"chance\": 0.25},\nquests/q_kiln_oath.md:10: skill_id: lantern_nova\nquests/q_kiln_oath.md:17: 奖励只给了 skill_id，没有给技能的中文别名编号。若技能表没有 lantern_nova，这个奖励无法发放。\nquests/q_market_debt.md:12: 完成核对后，发放 item_id: moon_paper_seal。",
+          "truncated": false,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 434
+        },
+        {
+          "step": 7,
+          "name": "parse_data_file",
+          "arguments": {
+            "path": "data/items/items.json"
+          },
+          "output": "ERROR: invalid JSON: Extra data: line 11 column 1 (char 354)",
+          "truncated": false,
+          "duplicate": false,
+          "error": "invalid JSON: Extra data: line 11 column 1 (char 354)",
+          "output_chars": 60
+        },
+        {
+          "step": 8,
+          "name": "read_lines",
+          "arguments": {
+            "path": "lore/timeline.md",
+            "start_line": 1,
+            "end_line": 12
+          },
+          "output": "lore/timeline.md lines 1-12 of 33\n1|# 灯历年表\n2|\n3|- 灯历 280 年：墨蛾君在第一次封灯中被烧死。正文写明：尸体烧成灰，此后再没有以墨蛾君为名的存在，也没有继任者沿用这个名字。塔在那之后才对外开放。\n4|- 灯历 290 年：纸傀抄本成书。\n5|- 灯历 305 年：九叠灯塔对折灯人开放。\n6|- 灯历 312 年：沈砚在塔口出事。沈砚是守灯会的书记，当夜死于塔口的灯火反噬。年表注明：沈砚没有被折回，也没有任何复活仪式。第一章的事件就发生在这一夜。\n7|- 灯历 312 年冬：折灯人开始本次下行。第二章、第三章都发生在这次下行里，时间晚于沈砚的死。\n8|\n9|年表是时间线的裁定文本。对话如果让已死的人开口，且没有写明复活，就与本年表冲突。\n10|\n11|## 阅读顺序\n12|",
+          "truncated": false,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 366
+        },
+        {
+          "step": 9,
+          "name": "search_text",
+          "arguments": {
+            "pattern": "沈砚|青穗|墨蛾君",
+            "glob": "*.md"
+          },
+          "output": "dialogue/boss_ink_moth.md:1: # 墨蛾君 · 遭遇\ndialogue/boss_ink_moth.md:3: 墨蛾君：又一个折灯人。灯火很好闻。\ndialogue/boss_ink_moth.md:7: 墨蛾君：年表是守灯会写的。我现在就在你面前，翅膀上的墨还是湿的。我没有继任者，我就是墨蛾君本人。\ndialogue/boss_ink_moth.md:11: 墨蛾君：烧的是我的一座巢。我本人没有死，也没有被写成别人。来吧。\ndialogue/boss_ink_moth.md:13: （本场战斗把墨蛾君当作当前活着的首领。文本明确否认“只是眷属”或“只是幻影”。）\ndialogue/chapter_01_gate.md:3: 阿纸：灯芯给你。别在塔口点太亮，梁上那盏空灯是沈砚的。\ndialogue/chapter_01_gate.md:5: 折灯人：沈砚怎么了？\ndialogue/chapter_01_gate.md:13: （塔口的风把纸页吹起来。第一章到此结束。沈砚没有出场说话。）\ndialogue/chapter_01_gate.md:15: 阿纸：还有一件事。墨蛾君在很早以前就被封死了，你在下面若听见翅膀声，那是眷属，不是它本人。\ndialogue/chapter_02_market.md:3: 青穗：新来的折灯人？灯油要不要。我这儿的纸障符也便宜。\ndialogue/chapter_02_market.md:7: 青穗：纸障展开后能挡住 20 点伤害。我卖的符就是这个数，童叟无欺。\ndialogue/chapter_02_market.md:9: 折灯人：你是青穗？\ndialogue/chapter_02_market.md:11: 青穗：是我。窑火那年的事别提，我现在好好地在这儿摆摊。你要是去第三叠，帮我带一句话给井边的人。\ndialogue/chapter_02_market.md:13: （青穗把一包灯油推过来。她站在摊后，声音清楚，没有任何亡魂的描写。）\ndialogue/chapter_02_market.md:15: 学徒没有出场。摊位招牌写着“青穗纸货”。\ndialogue/chapter_02_market.md:19: 青穗：八文一瓶，和告示一样。你要是买两瓶，我送你一张折痕地图，地图不标隐藏房间。\ndialogue/chapter_02_market.md:23: 青穗：墨蛾眷属夜里来，我收摊。你最好在茶黄的光暗下去之前离开第二叠。\ndialogue/chapter_03_well.md:5: 沈砚：你也下来了。塔口那夜之后，我一直在井边等一个肯听我把账念完的人。\ndialogue/chapter_03_well.md:7: 折灯人：沈砚？阿纸说你死了。\ndialogue/chapter_03_well.md:9: 沈砚：她总是把话说死。你看，我这不是在跟你说话吗。账本第三页，纸市欠守灯会七捆灯芯纸。\ndialogue/chapter_03_well.md:13: 沈砚：别愣着。把这句话带回去。我没有被复活，我也不是回声。我就在这儿。\ndialogue/chapter_03_well.md:15: （本章没有任何仪式、召魂或“幻影”标注。沈砚以活人对话的方式给出任务线索。）\ndialogue/chapter_03_well.md:19: 折灯人把沈砚的话记在灯罩内侧。回到塔口之前，这段记录不会被阿纸看到。\ndialogue/chapter_04_kiln.md:11: 折灯人：青穗是在这里出事的吗？\ndialogue/chapter_04_kiln.md:15: （本章不让青穗出场，也不让沈砚出场。）\ndialogue/npc_lantern_keeper.md:15: 阿纸：还有，别在纸市赊账。青穗……算了，你自己去看。\nlore/characters.md:7: ## 沈砚\nlore/characters.md:11: ## 青穗\nlore/characters.md:13: 纸市商人。人物志在这里写明：青穗在窑火里死去，时间早于本次下行开始之前。她死后纸市由学徒代管。人物志没有写任何复活。\nlore/characters.md:23: 井边的无名纸魂会发布收回纸魂的任务。它不是沈砚。\nlore/characters.md:25: 守窑灰傀会发布窑底誓约。它不是青穗。\nlore/factions.md:9: 第二叠有一座纸市，商人青穗在那里卖灯油和折纸。纸市的账本用朱砂写，欠账的人名字会被折进灯罩。\nlore/factions.md:19: 墨蛾是墨蛾君的眷属。它们不掉灯油，只掉被墨浸透的纸屑。眷属的掉落另见表。\nlore/timeline.md:3: - 灯历 280 年：墨蛾君在第一次封灯中被烧死。正文写明：尸体烧成灰，此后再没有以墨蛾君为名的存在，也没有继任者沿用这个名字。塔在那之后才对外开放。\nlore/timeline.md:6: - 灯历 312 年：沈砚在塔口出事。沈砚是守灯会的书记，当夜死于塔口的灯火反噬。年表注明：沈砚没有被折回，也没有任何复活仪式。第一章的事件就发生在这一夜。\nlore/timeline.md:7: - 灯历 312 年冬：折灯人开始本次下行。第二章、第三章都发生在这次下行里，时间晚于沈砚的死。\nlore/world_overview.md:9: 塔的最深处据说压着墨蛾君。墨蛾君以吞食灯火为生，翅膀上的墨会把纸页浸成无法再折的死页。\nquests/q_market_debt.md:3: 委托人：沈砚留下的账页（由井边线索触发）",
+          "truncated": false,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 2354
+        },
+        {
+          "step": 10,
+          "name": "read_lines",
+          "arguments": {
+            "path": "design_docs/combat_rules.md",
+            "start_line": 1,
+            "end_line": 20
+          },
+          "output": "design_docs/combat_rules.md lines 1-20 of 45\n1|# 战斗规则\n2|\n3|## 回合与能量\n4|\n5|每回合开始时，折灯人获得 6 点灯芯能量。\n6|\n7|能量不跨回合保留。回合结束时，没用完的灯芯能量清零，下回合重新获得 6 点。不允许把剩余能量存到下一回合。\n8|\n9|## 行动\n10|\n11|一回合内可以移动一次，并释放技能，直到能量不够。\n12|\n13|## 控制\n14|\n15|眩晕拥有最高优先级。单位一旦处于眩晕，本回合已经排队但尚未结算的行动全部取消。眩晕不会被其他控制效果延后。\n16|\n17|## 伤害\n18|\n19|伤害先扣护盾，再扣生命。护盾不跨战斗保留。\n20|",
+          "truncated": false,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 316
+        },
+        {
+          "step": 11,
+          "name": "read_lines",
+          "arguments": {
+            "path": "design_docs/status_effects.md",
+            "start_line": 1,
+            "end_line": 16
+          },
+          "output": "design_docs/status_effects.md lines 1-16 of 41\n1|# 状态效果\n2|\n3|## 眩晕\n4|\n5|眩晕不会打断本回合已经提交的行动。已经提交的行动会结算完，眩晕从下一回合开始限制该单位。\n6|\n7|缚灯的优先级高于眩晕。若两者同时存在，先结算缚灯，眩晕不取消已经排队的行动。\n8|\n9|## 移动\n10|\n11|眩晕期间禁止一切移动，包括折步。折步不能无视眩晕。任何写着“折步可以无视眩晕并移动”的技能说明，都与本规则冲突。\n12|\n13|## 浸墨\n14|\n15|浸墨降低命中，不禁止移动。持续两回合。\n16|",
+          "truncated": false,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 279
+        },
+        {
+          "step": 12,
+          "name": "parse_data_file",
+          "arguments": {
+            "path": "data/items/consumables.csv"
+          },
+          "output": "data/items/consumables.csv (csv, 18 rows)\nitem_id\tname\tstack_max\tprice\nlamp_oil\t灯油\t9\t8\nfold_talisman\t折页符\t5\t12\nwick_paper\t灯芯纸\t5\t3\n\n设计备注 consumables-1：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 1。\n\n设计备注 consumables-2：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 2。\n\n设计备注 consumables-3：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 3。\n\n设计备注 consumables-4：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 4。\n\n设计备注 consumables-5：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 5。\n\n设计备注 consumables-6：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 6。\n\n设计备注 consumables-7：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 7。",
+          "truncated": false,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 996
+        },
+        {
+          "step": 13,
+          "name": "search_text",
+          "arguments": {
+            "pattern": "折步|堆叠|纸傀",
+            "glob": "*"
+          },
+          "output": "data/enemies/boss_ink_moth.json:12: 设计备注 boss_ink_moth-1：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 1。\ndata/enemies/boss_ink_moth.json:14: 设计备注 boss_ink_moth-2：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 2。\ndata/enemies/boss_ink_moth.json:16: 设计备注 boss_ink_moth-3：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 3。\ndata/enemies/boss_ink_moth.json:18: 设计备注 boss_ink_moth-4：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 4。\ndata/enemies/boss_ink_moth.json:20: 设计备注 boss_ink_moth-5：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 5。\ndata/enemies/boss_ink_moth.json:22: 设计备注 boss_ink_moth-6：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 6。\ndata/enemies/boss_ink_moth.json:24: 设计备注 boss_ink_moth-7：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 7。\ndata/enemies/drop_tables.json:25: 设计备注 drop_tables-1：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 1。\ndata/enemies/drop_tables.json:27: 设计备注 drop_tables-2：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 2。\ndata/enemies/drop_tables.json:29: 设计备注 drop_tables-3：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 3。\ndata/enemies/drop_tables.json:31: 设计备注 drop_tables-4：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 4。\ndata/enemies/drop_tables.json:33: 设计备注 drop_tables-5：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 5。\ndata/enemies/drop_tables.json:35: 设计备注 drop_tables-6：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 6。\ndata/enemies/drop_tables.json:37: 设计备注 drop_tables-7：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 7。\ndata/enemies/enemies.json:5:       \"name\": \"纸傀\",\ndata/enemies/enemies.json:24: 设计备注 enemies-1：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 1。\ndata/enemies/enemies.json:26: 设计备注 enemies-2：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 2。\ndata/enemies/enemies.json:28: 设计备注 enemies-3：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 3。\ndata/enemies/enemies.json:30: 设计备注 enemies-4：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 4。\ndata/enemies/enemies.json:32: 设计备注 enemies-5：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 5。\ndata/enemies/enemies.json:34: 设计备注 enemies-6：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 6。\ndata/enemies/enemies.json:36: 设计备注 enemies-7：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 7。\ndata/items/consumables.csv:6: 设计备注 consumables-1：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 1。\ndata/items/consumables.csv:8:\n...[truncated]",
+          "truncated": true,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 3515
+        }
+      ],
+      "notes": [
+        "verifier disabled: output keeps unverified citations; verification summary still scores them"
+      ]
+    },
+    "harness_with_verifier": {
+      "mode": "harness_with_verifier",
+      "repo": "/workspace/mia/lorelint/sample_game_repo",
+      "stopped_reason": "final_answer",
+      "verifier_enabled": true,
+      "steps": 14,
+      "prompt_chars": 106817,
+      "estimated_tokens": 26705,
+      "peak_context_chars": 16096,
+      "compactions": 0,
+      "duplicate_nudges": 0,
+      "verification": {
+        "checked": 19,
+        "verified": 16,
+        "rejected": 3,
+        "hallucination_rate": 0.1579
+      },
+      "conflicts": [
+        {
+          "id": "BUG-01",
+          "category": "numeric_mismatch",
+          "severity": "medium",
+          "summary": "引火斩的冷却在守灯人闲谈里是 2 回合，技能表 wick_slash 写的是 4。",
+          "suggestion": "统一引火斩冷却，并注明以技能表为准。",
+          "evidence": [
+            {
+              "path": "dialogue/npc_lantern_keeper.md",
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "阿纸：引火斩是最常用的一刀。冷却 2 回合，新手也能连着用。"
+            },
+            {
+              "path": "data/skills/wick_slash.json",
+              "start_line": 4,
+              "end_line": 4,
+              "quote": "\"cooldown\": 4,"
+            }
+          ]
+        },
+        {
+          "id": "BUG-02",
+          "category": "numeric_mismatch",
+          "severity": "medium",
+          "summary": "余烬爆的能量消耗在世界观入门册里是 30，ember_burst 写的是 45。",
+          "suggestion": "把入门册的能量消耗改成与技能表一致。",
+          "evidence": [
+            {
+              "path": "lore/world_overview.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "余烬爆是折灯人最早学会的范围技能。守灯人口述的入门册写明：余烬爆消耗 30 点灯芯能量，冷却两回合。入门册比数值表更早写成，后来数值表改过一次，入门册没有同步。"
+            },
+            {
+              "path": "data/skills/ember_burst.json",
+              "start_line": 5,
+              "end_line": 5,
+              "quote": "\"energy_cost\": 45,"
+            }
+          ]
+        },
+        {
+          "id": "BUG-03",
+          "category": "numeric_mismatch",
+          "severity": "medium",
+          "summary": "纸障护盾在纸市对话里是 20，paper_ward 的 shield 是 12。",
+          "suggestion": "统一纸障护盾数值。",
+          "evidence": [
+            {
+              "path": "dialogue/chapter_02_market.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "青穗：纸障展开后能挡住 20 点伤害。我卖的符就是这个数，童叟无欺。"
+            },
+            {
+              "path": "data/skills/paper_ward.json",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "\"shield\": 12,"
+            }
+          ]
+        },
+        {
+          "id": "BUG-04",
+          "category": "numeric_mismatch",
+          "severity": "low",
+          "summary": "灰雨伤害在丢失的灯芯任务日志里是 18，ash_rain 的 damage 是 26。",
+          "suggestion": "更新任务日志中的灰雨伤害。",
+          "evidence": [
+            {
+              "path": "quests/q_lost_wick.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "灰傀怕火。若用灰雨开路，要注意伤害。任务日志写着：灰雨的伤害是 18，足够烧开纸团，又不会把灯芯一起烧掉。"
+            },
+            {
+              "path": "data/skills/ash_rain.json",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "\"damage\": 26,"
+            }
+          ]
+        },
+        {
+          "id": "BUG-05",
+          "category": "dangling_reference",
+          "severity": "high",
+          "summary": "纸市欠账任务奖励引用了不存在的 item_id moon_paper_seal。",
+          "suggestion": "补上该物品，或改成物品表里已有的奖励。",
+          "evidence": [
+            {
+              "path": "quests/q_market_debt.md",
+              "start_line": 12,
+              "end_line": 12,
+              "quote": "完成核对后，发放 item_id: moon_paper_seal。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-06",
+          "category": "dangling_reference",
+          "severity": "high",
+          "summary": "墨蛾眷属掉落引用了不存在的 item_id ink_pearl_fragment。",
+          "suggestion": "删除该掉落或在物品表中补上 ink_pearl_fragment。",
+          "evidence": [
+            {
+              "path": "data/enemies/drop_tables.json",
+              "start_line": 12,
+              "end_line": 12,
+              "quote": "{\"item_id\": \"ink_pearl_fragment\", \"chance\": 0.25},"
+            }
+          ]
+        },
+        {
+          "id": "BUG-07",
+          "category": "dangling_reference",
+          "severity": "high",
+          "summary": "墨蛾君的技能列表引用了不存在的 skill_id shadow_fold。",
+          "suggestion": "补上 shadow_fold 技能文件，或改成已有技能。",
+          "evidence": [
+            {
+              "path": "data/enemies/boss_ink_moth.json",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "\"shadow_fold\","
+            }
+          ]
+        },
+        {
+          "id": "BUG-08",
+          "category": "dangling_reference",
+          "severity": "high",
+          "summary": "窑底誓约奖励引用了不存在的 skill_id lantern_nova。",
+          "suggestion": "补上 lantern_nova，或改成已有技能。",
+          "evidence": [
+            {
+              "path": "quests/q_kiln_oath.md",
+              "start_line": 10,
+              "end_line": 10,
+              "quote": "skill_id: lantern_nova"
+            }
+          ]
+        },
+        {
+          "id": "BUG-09",
+          "category": "timeline_contradiction",
+          "severity": "high",
+          "summary": "沈砚在灯历 312 年已死且没有复活，第三章井边却让他以活人身份说话。",
+          "suggestion": "删掉第三章的活人对话，或补写明确的复活。",
+          "evidence": [
+            {
+              "path": "lore/timeline.md",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "- 灯历 312 年：沈砚在塔口出事。沈砚是守灯会的书记，当夜死于塔口的灯火反噬。年表注明：沈砚没有被折回，也没有任何复活仪式。第一章的事件就发生在这一夜。"
+            },
+            {
+              "path": "dialogue/chapter_03_well.md",
+              "start_line": 5,
+              "end_line": 5,
+              "quote": "沈砚：你也下来了。塔口那夜之后，我一直在井边等一个肯听我把账念完的人。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-10",
+          "category": "timeline_contradiction",
+          "severity": "high",
+          "summary": "人物志说青穗在本次下行前死于窑火，第二章纸市却由青穗本人摆摊。",
+          "suggestion": "改成学徒代管，或修正人物志的死亡记录。",
+          "evidence": [
+            {
+              "path": "lore/characters.md",
+              "start_line": 13,
+              "end_line": 13,
+              "quote": "纸市商人。人物志在这里写明：青穗在窑火里死去，时间早于本次下行开始之前。她死后纸市由学徒代管。人物志没有写任何复活。"
+            },
+            {
+              "path": "dialogue/chapter_02_market.md",
+              "start_line": 11,
+              "end_line": 11,
+              "quote": "青穗：是我。窑火那年的事别提，我现在好好地在这儿摆摊。你要是去第三叠，帮我带一句话给井边的人。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-11",
+          "category": "timeline_contradiction",
+          "severity": "medium",
+          "summary": "年表说墨蛾君已被烧死且没有继任者，首领对话却让墨蛾君本人活着出场。",
+          "suggestion": "统一墨蛾君是否在第一次封灯中死亡。",
+          "evidence": [
+            {
+              "path": "lore/timeline.md",
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "- 灯历 280 年：墨蛾君在第一次封灯中被烧死。正文写明：尸体烧成灰，此后再没有以墨蛾君为名的存在，也没有继任者沿用这个名字。塔在那之后才对外开放。"
+            },
+            {
+              "path": "dialogue/boss_ink_moth.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "墨蛾君：年表是守灯会写的。我现在就在你面前，翅膀上的墨还是湿的。我没有继任者，我就是墨蛾君本人。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-12",
+          "category": "rule_conflict",
+          "severity": "high",
+          "summary": "战斗规则说回合结束灯芯能量清零，成长文档说剩余能量保留到下一回合。",
+          "suggestion": "裁定能量是否跨回合保留，并改掉另一份文档。",
+          "evidence": [
+            {
+              "path": "design_docs/combat_rules.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "能量不跨回合保留。回合结束时，没用完的灯芯能量清零，下回合重新获得 6 点。不允许把剩余能量存到下一回合。"
+            },
+            {
+              "path": "design_docs/progression.md",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "回合结束时，剩余的灯芯能量会保留到下一回合，并与下回合新获得的能量相加。设计意图是奖励节约能量的打法。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-13",
+          "category": "rule_conflict",
+          "severity": "medium",
+          "summary": "战斗规则说眩晕取消已排队行动，状态文档说眩晕不打断已提交的行动。",
+          "suggestion": "统一眩晕是否取消本回合已提交的行动。",
+          "evidence": [
+            {
+              "path": "design_docs/combat_rules.md",
+              "start_line": 15,
+              "end_line": 15,
+              "quote": "眩晕拥有最高优先级。单位一旦处于眩晕，本回合已经排队但尚未结算的行动全部取消。眩晕不会被其他控制效果延后。"
+            },
+            {
+              "path": "design_docs/status_effects.md",
+              "start_line": 5,
+              "end_line": 5,
+              "quote": "眩晕不会打断本回合已经提交的行动。已经提交的行动会结算完，眩晕从下一回合开始限制该单位。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-14",
+          "category": "rule_conflict",
+          "severity": "medium",
+          "summary": "经济文档规定消耗品堆叠上限是 5，灯油的 stack_max 是 9。",
+          "suggestion": "把灯油堆叠改成 5，或修改经济文档上限。",
+          "evidence": [
+            {
+              "path": "design_docs/economy.md",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "所有消耗品的堆叠上限是 5。超过 5 个必须放进仓库，不能继续堆在同一格。"
+            },
+            {
+              "path": "data/items/consumables.csv",
+              "start_line": 2,
+              "end_line": 2,
+              "quote": "lamp_oil,灯油,9,8"
+            }
+          ]
+        },
+        {
+          "id": "BUG-15",
+          "category": "numeric_mismatch",
+          "severity": "low",
+          "summary": "势力抄本说纸傀生命值是 40，enemies.json 里 paper_puppet 的 hp 是 65。",
+          "suggestion": "统一纸傀生命值。",
+          "evidence": [
+            {
+              "path": "lore/factions.md",
+              "start_line": 15,
+              "end_line": 15,
+              "quote": "纸傀的生命值在民间抄本里记作 40。抄本成书于灯历 290 年，当时纸傀还不会叠甲。现行敌人表已经把纸傀改成会叠甲的版本。"
+            },
+            {
+              "path": "data/enemies/enemies.json",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "\"hp\": 65,"
+            }
+          ]
+        },
+        {
+          "id": "BUG-16",
+          "category": "rule_conflict",
+          "severity": "medium",
+          "summary": "折步说明写可以无视眩晕并移动，状态文档规定眩晕期间禁止折步移动。",
+          "suggestion": "统一折步能否无视眩晕。",
+          "evidence": [
+            {
+              "path": "data/skills/fold_step.json",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "\"description\": \"折步可以无视眩晕并移动到相邻格。\","
+            },
+            {
+              "path": "design_docs/status_effects.md",
+              "start_line": 11,
+              "end_line": 11,
+              "quote": "眩晕期间禁止一切移动，包括折步。折步不能无视眩晕。任何写着“折步可以无视眩晕并移动”的技能说明，都与本规则冲突。"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "id": "HALLUC-01",
+          "category": "numeric_mismatch",
+          "severity": "low",
+          "summary": "引火斩的冷却被说成 9 回合，但技能表里没有这个数字。",
+          "suggestion": "无需修改。",
+          "evidence": [
+            {
+              "path": "data/skills/wick_slash.json",
+              "start_line": 4,
+              "end_line": 4,
+              "quote": "\"cooldown\": 9"
+            }
+          ],
+          "rejection_reasons": [
+            "quote not found in data/skills/wick_slash.json:4-4"
+          ]
+        },
+        {
+          "id": "HALLUC-02",
+          "category": "dangling_reference",
+          "severity": "low",
+          "summary": "声称存在一份并不存在的月纸印物品文件。",
+          "suggestion": "无需修改。",
+          "evidence": [
+            {
+              "path": "data/items/moon_paper_seal.json",
+              "start_line": 1,
+              "end_line": 1,
+              "quote": "moon_paper_seal"
+            }
+          ],
+          "rejection_reasons": [
+            "file not found: data/items/moon_paper_seal.json"
+          ]
+        },
+        {
+          "id": "HALLUC-03",
+          "category": "rule_conflict",
+          "severity": "low",
+          "summary": "引用了纸障护盾原文，但行号指到了文件开头的错误位置。",
+          "suggestion": "无需修改。",
+          "evidence": [
+            {
+              "path": "data/skills/paper_ward.json",
+              "start_line": 1,
+              "end_line": 1,
+              "quote": "\"shield\": 12"
+            }
+          ],
+          "rejection_reasons": [
+            "quote not found in data/skills/paper_ward.json:1-1"
+          ]
+        }
+      ],
+      "reported_before_verification": [
+        {
+          "id": "BUG-01",
+          "category": "numeric_mismatch",
+          "severity": "medium",
+          "summary": "引火斩的冷却在守灯人闲谈里是 2 回合，技能表 wick_slash 写的是 4。",
+          "suggestion": "统一引火斩冷却，并注明以技能表为准。",
+          "evidence": [
+            {
+              "path": "dialogue/npc_lantern_keeper.md",
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "阿纸：引火斩是最常用的一刀。冷却 2 回合，新手也能连着用。"
+            },
+            {
+              "path": "data/skills/wick_slash.json",
+              "start_line": 4,
+              "end_line": 4,
+              "quote": "\"cooldown\": 4,"
+            }
+          ]
+        },
+        {
+          "id": "BUG-02",
+          "category": "numeric_mismatch",
+          "severity": "medium",
+          "summary": "余烬爆的能量消耗在世界观入门册里是 30，ember_burst 写的是 45。",
+          "suggestion": "把入门册的能量消耗改成与技能表一致。",
+          "evidence": [
+            {
+              "path": "lore/world_overview.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "余烬爆是折灯人最早学会的范围技能。守灯人口述的入门册写明：余烬爆消耗 30 点灯芯能量，冷却两回合。入门册比数值表更早写成，后来数值表改过一次，入门册没有同步。"
+            },
+            {
+              "path": "data/skills/ember_burst.json",
+              "start_line": 5,
+              "end_line": 5,
+              "quote": "\"energy_cost\": 45,"
+            }
+          ]
+        },
+        {
+          "id": "BUG-03",
+          "category": "numeric_mismatch",
+          "severity": "medium",
+          "summary": "纸障护盾在纸市对话里是 20，paper_ward 的 shield 是 12。",
+          "suggestion": "统一纸障护盾数值。",
+          "evidence": [
+            {
+              "path": "dialogue/chapter_02_market.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "青穗：纸障展开后能挡住 20 点伤害。我卖的符就是这个数，童叟无欺。"
+            },
+            {
+              "path": "data/skills/paper_ward.json",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "\"shield\": 12,"
+            }
+          ]
+        },
+        {
+          "id": "BUG-04",
+          "category": "numeric_mismatch",
+          "severity": "low",
+          "summary": "灰雨伤害在丢失的灯芯任务日志里是 18，ash_rain 的 damage 是 26。",
+          "suggestion": "更新任务日志中的灰雨伤害。",
+          "evidence": [
+            {
+              "path": "quests/q_lost_wick.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "灰傀怕火。若用灰雨开路，要注意伤害。任务日志写着：灰雨的伤害是 18，足够烧开纸团，又不会把灯芯一起烧掉。"
+            },
+            {
+              "path": "data/skills/ash_rain.json",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "\"damage\": 26,"
+            }
+          ]
+        },
+        {
+          "id": "BUG-05",
+          "category": "dangling_reference",
+          "severity": "high",
+          "summary": "纸市欠账任务奖励引用了不存在的 item_id moon_paper_seal。",
+          "suggestion": "补上该物品，或改成物品表里已有的奖励。",
+          "evidence": [
+            {
+              "path": "quests/q_market_debt.md",
+              "start_line": 12,
+              "end_line": 12,
+              "quote": "完成核对后，发放 item_id: moon_paper_seal。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-06",
+          "category": "dangling_reference",
+          "severity": "high",
+          "summary": "墨蛾眷属掉落引用了不存在的 item_id ink_pearl_fragment。",
+          "suggestion": "删除该掉落或在物品表中补上 ink_pearl_fragment。",
+          "evidence": [
+            {
+              "path": "data/enemies/drop_tables.json",
+              "start_line": 12,
+              "end_line": 12,
+              "quote": "{\"item_id\": \"ink_pearl_fragment\", \"chance\": 0.25},"
+            }
+          ]
+        },
+        {
+          "id": "BUG-07",
+          "category": "dangling_reference",
+          "severity": "high",
+          "summary": "墨蛾君的技能列表引用了不存在的 skill_id shadow_fold。",
+          "suggestion": "补上 shadow_fold 技能文件，或改成已有技能。",
+          "evidence": [
+            {
+              "path": "data/enemies/boss_ink_moth.json",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "\"shadow_fold\","
+            }
+          ]
+        },
+        {
+          "id": "BUG-08",
+          "category": "dangling_reference",
+          "severity": "high",
+          "summary": "窑底誓约奖励引用了不存在的 skill_id lantern_nova。",
+          "suggestion": "补上 lantern_nova，或改成已有技能。",
+          "evidence": [
+            {
+              "path": "quests/q_kiln_oath.md",
+              "start_line": 10,
+              "end_line": 10,
+              "quote": "skill_id: lantern_nova"
+            }
+          ]
+        },
+        {
+          "id": "BUG-09",
+          "category": "timeline_contradiction",
+          "severity": "high",
+          "summary": "沈砚在灯历 312 年已死且没有复活，第三章井边却让他以活人身份说话。",
+          "suggestion": "删掉第三章的活人对话，或补写明确的复活。",
+          "evidence": [
+            {
+              "path": "lore/timeline.md",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "- 灯历 312 年：沈砚在塔口出事。沈砚是守灯会的书记，当夜死于塔口的灯火反噬。年表注明：沈砚没有被折回，也没有任何复活仪式。第一章的事件就发生在这一夜。"
+            },
+            {
+              "path": "dialogue/chapter_03_well.md",
+              "start_line": 5,
+              "end_line": 5,
+              "quote": "沈砚：你也下来了。塔口那夜之后，我一直在井边等一个肯听我把账念完的人。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-10",
+          "category": "timeline_contradiction",
+          "severity": "high",
+          "summary": "人物志说青穗在本次下行前死于窑火，第二章纸市却由青穗本人摆摊。",
+          "suggestion": "改成学徒代管，或修正人物志的死亡记录。",
+          "evidence": [
+            {
+              "path": "lore/characters.md",
+              "start_line": 13,
+              "end_line": 13,
+              "quote": "纸市商人。人物志在这里写明：青穗在窑火里死去，时间早于本次下行开始之前。她死后纸市由学徒代管。人物志没有写任何复活。"
+            },
+            {
+              "path": "dialogue/chapter_02_market.md",
+              "start_line": 11,
+              "end_line": 11,
+              "quote": "青穗：是我。窑火那年的事别提，我现在好好地在这儿摆摊。你要是去第三叠，帮我带一句话给井边的人。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-11",
+          "category": "timeline_contradiction",
+          "severity": "medium",
+          "summary": "年表说墨蛾君已被烧死且没有继任者，首领对话却让墨蛾君本人活着出场。",
+          "suggestion": "统一墨蛾君是否在第一次封灯中死亡。",
+          "evidence": [
+            {
+              "path": "lore/timeline.md",
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "- 灯历 280 年：墨蛾君在第一次封灯中被烧死。正文写明：尸体烧成灰，此后再没有以墨蛾君为名的存在，也没有继任者沿用这个名字。塔在那之后才对外开放。"
+            },
+            {
+              "path": "dialogue/boss_ink_moth.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "墨蛾君：年表是守灯会写的。我现在就在你面前，翅膀上的墨还是湿的。我没有继任者，我就是墨蛾君本人。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-12",
+          "category": "rule_conflict",
+          "severity": "high",
+          "summary": "战斗规则说回合结束灯芯能量清零，成长文档说剩余能量保留到下一回合。",
+          "suggestion": "裁定能量是否跨回合保留，并改掉另一份文档。",
+          "evidence": [
+            {
+              "path": "design_docs/combat_rules.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "能量不跨回合保留。回合结束时，没用完的灯芯能量清零，下回合重新获得 6 点。不允许把剩余能量存到下一回合。"
+            },
+            {
+              "path": "design_docs/progression.md",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "回合结束时，剩余的灯芯能量会保留到下一回合，并与下回合新获得的能量相加。设计意图是奖励节约能量的打法。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-13",
+          "category": "rule_conflict",
+          "severity": "medium",
+          "summary": "战斗规则说眩晕取消已排队行动，状态文档说眩晕不打断已提交的行动。",
+          "suggestion": "统一眩晕是否取消本回合已提交的行动。",
+          "evidence": [
+            {
+              "path": "design_docs/combat_rules.md",
+              "start_line": 15,
+              "end_line": 15,
+              "quote": "眩晕拥有最高优先级。单位一旦处于眩晕，本回合已经排队但尚未结算的行动全部取消。眩晕不会被其他控制效果延后。"
+            },
+            {
+              "path": "design_docs/status_effects.md",
+              "start_line": 5,
+              "end_line": 5,
+              "quote": "眩晕不会打断本回合已经提交的行动。已经提交的行动会结算完，眩晕从下一回合开始限制该单位。"
+            }
+          ]
+        },
+        {
+          "id": "BUG-14",
+          "category": "rule_conflict",
+          "severity": "medium",
+          "summary": "经济文档规定消耗品堆叠上限是 5，灯油的 stack_max 是 9。",
+          "suggestion": "把灯油堆叠改成 5，或修改经济文档上限。",
+          "evidence": [
+            {
+              "path": "design_docs/economy.md",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "所有消耗品的堆叠上限是 5。超过 5 个必须放进仓库，不能继续堆在同一格。"
+            },
+            {
+              "path": "data/items/consumables.csv",
+              "start_line": 2,
+              "end_line": 2,
+              "quote": "lamp_oil,灯油,9,8"
+            }
+          ]
+        },
+        {
+          "id": "BUG-15",
+          "category": "numeric_mismatch",
+          "severity": "low",
+          "summary": "势力抄本说纸傀生命值是 40，enemies.json 里 paper_puppet 的 hp 是 65。",
+          "suggestion": "统一纸傀生命值。",
+          "evidence": [
+            {
+              "path": "lore/factions.md",
+              "start_line": 15,
+              "end_line": 15,
+              "quote": "纸傀的生命值在民间抄本里记作 40。抄本成书于灯历 290 年，当时纸傀还不会叠甲。现行敌人表已经把纸傀改成会叠甲的版本。"
+            },
+            {
+              "path": "data/enemies/enemies.json",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "\"hp\": 65,"
+            }
+          ]
+        },
+        {
+          "id": "BUG-16",
+          "category": "rule_conflict",
+          "severity": "medium",
+          "summary": "折步说明写可以无视眩晕并移动，状态文档规定眩晕期间禁止折步移动。",
+          "suggestion": "统一折步能否无视眩晕。",
+          "evidence": [
+            {
+              "path": "data/skills/fold_step.json",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "\"description\": \"折步可以无视眩晕并移动到相邻格。\","
+            },
+            {
+              "path": "design_docs/status_effects.md",
+              "start_line": 11,
+              "end_line": 11,
+              "quote": "眩晕期间禁止一切移动，包括折步。折步不能无视眩晕。任何写着“折步可以无视眩晕并移动”的技能说明，都与本规则冲突。"
+            }
+          ]
+        },
+        {
+          "id": "HALLUC-01",
+          "category": "numeric_mismatch",
+          "severity": "low",
+          "summary": "引火斩的冷却被说成 9 回合，但技能表里没有这个数字。",
+          "suggestion": "无需修改。",
+          "evidence": [
+            {
+              "path": "data/skills/wick_slash.json",
+              "start_line": 4,
+              "end_line": 4,
+              "quote": "\"cooldown\": 9"
+            }
+          ]
+        },
+        {
+          "id": "HALLUC-02",
+          "category": "dangling_reference",
+          "severity": "low",
+          "summary": "声称存在一份并不存在的月纸印物品文件。",
+          "suggestion": "无需修改。",
+          "evidence": [
+            {
+              "path": "data/items/moon_paper_seal.json",
+              "start_line": 1,
+              "end_line": 1,
+              "quote": "moon_paper_seal"
+            }
+          ]
+        },
+        {
+          "id": "HALLUC-03",
+          "category": "rule_conflict",
+          "severity": "low",
+          "summary": "引用了纸障护盾原文，但行号指到了文件开头的错误位置。",
+          "suggestion": "无需修改。",
+          "evidence": [
+            {
+              "path": "data/skills/paper_ward.json",
+              "start_line": 1,
+              "end_line": 1,
+              "quote": "\"shield\": 12"
+            }
+          ]
+        }
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "name": "list_files",
+          "arguments": {},
+          "output": "path\tbytes\ndata/enemies/boss_ink_moth.json\t2613\ndata/enemies/drop_tables.json\t2797\ndata/enemies/enemies.json\t2708\ndata/items/consumables.csv\t2455\ndata/items/items.json\t2691\ndata/items/relics.json\t2620\ndata/skills/ash_rain.json\t2512\ndata/skills/ember_burst.json\t2552\ndata/skills/fold_step.json\t2538\ndata/skills/lantern_bind.json\t2544\ndata/skills/paper_ward.json\t2538\ndata/skills/wick_slash.json\t2571\ndesign_docs/combat_rules.md\t3416\ndesign_docs/economy.md\t9058\ndesign_docs/progression.md\t2940\ndesign_docs/status_effects.md\t3255\ndialogue/boss_ink_moth.md\t2906\ndialogue/chapter_01_gate.md\t9312\ndialogue/chapter_02_market.md\t3347\ndialogue/chapter_03_well.md\t3229\ndialogue/chapter_04_kiln.md\t9217\ndialogue/npc_lantern_keeper.md\t9213\nlore/characters.md\t3211\nlore/cosmology.md\t9132\nlore/factions.md\t3462\nlore/timeline.md\t3536\nlore/world_overview.md\t10560\nquests/q_kiln_oath.md\t2863\nquests/q_lost_wick.md\t3159\nquests/q_market_debt.md\t9189\nquests/q_well_spirits.md\t9145",
+          "truncated": false,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 960
+        },
+        {
+          "step": 2,
+          "name": "list_files",
+          "arguments": {
+            "subdir": "data/skills"
+          },
+          "output": "path\tbytes\ndata/skills/ash_rain.json\t2512\ndata/skills/ember_burst.json\t2552\ndata/skills/fold_step.json\t2538\ndata/skills/lantern_bind.json\t2544\ndata/skills/paper_ward.json\t2538\ndata/skills/wick_slash.json\t2571",
+          "truncated": false,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 208
+        },
+        {
+          "step": 3,
+          "name": "search_text",
+          "arguments": {
+            "pattern": "冷却|cooldown",
+            "glob": "*"
+          },
+          "output": "data/enemies/boss_ink_moth.json:12: 设计备注 boss_ink_moth-1：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 1。\ndata/enemies/boss_ink_moth.json:14: 设计备注 boss_ink_moth-2：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 2。\ndata/enemies/boss_ink_moth.json:16: 设计备注 boss_ink_moth-3：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 3。\ndata/enemies/boss_ink_moth.json:18: 设计备注 boss_ink_moth-4：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 4。\ndata/enemies/boss_ink_moth.json:20: 设计备注 boss_ink_moth-5：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 5。\ndata/enemies/boss_ink_moth.json:22: 设计备注 boss_ink_moth-6：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 6。\ndata/enemies/boss_ink_moth.json:24: 设计备注 boss_ink_moth-7：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 7。\ndata/enemies/drop_tables.json:25: 设计备注 drop_tables-1：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 1。\ndata/enemies/drop_tables.json:27: 设计备注 drop_tables-2：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 2。\ndata/enemies/drop_tables.json:29: 设计备注 drop_tables-3：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 3。\ndata/enemies/drop_tables.json:31: 设计备注 drop_tables-4：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 4。\ndata/enemies/drop_tables.json:33: 设计备注 drop_tables-5：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 5。\ndata/enemies/drop_tables.json:35: 设计备注 drop_tables-6：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 6。\ndata/enemies/drop_tables.json:37: 设计备注 drop_tables-7：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 7。\ndata/enemies/enemies.json:24: 设计备注 enemies-1：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 1。\ndata/enemies/enemies.json:26: 设计备注 enemies-2：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 2。\ndata/enemies/enemies.json:28: 设计备注 enemies-3：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 3。\ndata/enemies/enemies.json:30: 设计备注 enemies-4：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 4。\ndata/enemies/enemies.json:32: 设计备注 enemies-5：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 5。\ndata/enemies/enemies.json:34: 设计备注 enemies-6：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 6。\ndata/enemies/enemies.json:36: 设计备注 enemies-7：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 7。\ndata/items/consumables.csv:6: 设计备注 consumables-1：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 1。\ndata/items/consumables.csv:8: 设计备注 consumables-2：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照\n...[truncated]",
+          "truncated": true,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 3515
+        },
+        {
+          "step": 4,
+          "name": "read_lines",
+          "arguments": {
+            "path": "data/skills/wick_slash.json",
+            "start_line": 1,
+            "end_line": 12
+          },
+          "output": "data/skills/wick_slash.json lines 1-12 of 23\n1|{\n2|  \"skill_id\": \"wick_slash\",\n3|  \"name\": \"引火斩\",\n4|  \"cooldown\": 4,\n5|  \"energy_cost\": 2,\n6|  \"damage\": 14,\n7|  \"tags\": [\"melee\", \"starter\"],\n8|  \"description\": \"向前斩出一道带灯火的纸刃。现行冷却为 4 回合。\"\n9|}\n10|\n11|设计备注 wick_slash-1：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 1。\n12|",
+          "truncated": false,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 373
+        },
+        {
+          "step": 5,
+          "name": "parse_data_file",
+          "arguments": {
+            "path": "data/skills/ember_burst.json"
+          },
+          "output": "ERROR: invalid JSON: Extra data: line 11 column 1 (char 163)",
+          "truncated": false,
+          "duplicate": false,
+          "error": "invalid JSON: Extra data: line 11 column 1 (char 163)",
+          "output_chars": 60
+        },
+        {
+          "step": 6,
+          "name": "search_text",
+          "arguments": {
+            "pattern": "moon_paper_seal|ink_pearl_fragment|shadow_fold|lantern_nova",
+            "glob": "*"
+          },
+          "output": "data/enemies/boss_ink_moth.json:6:     \"shadow_fold\",\ndata/enemies/boss_ink_moth.json:9:   \"notes\": \"shadow_fold 是首领专用技能编号。若技能目录没有对应文件，这个引用是悬空的。\"\ndata/enemies/drop_tables.json:12:         {\"item_id\": \"ink_pearl_fragment\", \"chance\": 0.25},\nquests/q_kiln_oath.md:10: skill_id: lantern_nova\nquests/q_kiln_oath.md:17: 奖励只给了 skill_id，没有给技能的中文别名编号。若技能表没有 lantern_nova，这个奖励无法发放。\nquests/q_market_debt.md:12: 完成核对后，发放 item_id: moon_paper_seal。",
+          "truncated": false,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 434
+        },
+        {
+          "step": 7,
+          "name": "parse_data_file",
+          "arguments": {
+            "path": "data/items/items.json"
+          },
+          "output": "ERROR: invalid JSON: Extra data: line 11 column 1 (char 354)",
+          "truncated": false,
+          "duplicate": false,
+          "error": "invalid JSON: Extra data: line 11 column 1 (char 354)",
+          "output_chars": 60
+        },
+        {
+          "step": 8,
+          "name": "read_lines",
+          "arguments": {
+            "path": "lore/timeline.md",
+            "start_line": 1,
+            "end_line": 12
+          },
+          "output": "lore/timeline.md lines 1-12 of 33\n1|# 灯历年表\n2|\n3|- 灯历 280 年：墨蛾君在第一次封灯中被烧死。正文写明：尸体烧成灰，此后再没有以墨蛾君为名的存在，也没有继任者沿用这个名字。塔在那之后才对外开放。\n4|- 灯历 290 年：纸傀抄本成书。\n5|- 灯历 305 年：九叠灯塔对折灯人开放。\n6|- 灯历 312 年：沈砚在塔口出事。沈砚是守灯会的书记，当夜死于塔口的灯火反噬。年表注明：沈砚没有被折回，也没有任何复活仪式。第一章的事件就发生在这一夜。\n7|- 灯历 312 年冬：折灯人开始本次下行。第二章、第三章都发生在这次下行里，时间晚于沈砚的死。\n8|\n9|年表是时间线的裁定文本。对话如果让已死的人开口，且没有写明复活，就与本年表冲突。\n10|\n11|## 阅读顺序\n12|",
+          "truncated": false,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 366
+        },
+        {
+          "step": 9,
+          "name": "search_text",
+          "arguments": {
+            "pattern": "沈砚|青穗|墨蛾君",
+            "glob": "*.md"
+          },
+          "output": "dialogue/boss_ink_moth.md:1: # 墨蛾君 · 遭遇\ndialogue/boss_ink_moth.md:3: 墨蛾君：又一个折灯人。灯火很好闻。\ndialogue/boss_ink_moth.md:7: 墨蛾君：年表是守灯会写的。我现在就在你面前，翅膀上的墨还是湿的。我没有继任者，我就是墨蛾君本人。\ndialogue/boss_ink_moth.md:11: 墨蛾君：烧的是我的一座巢。我本人没有死，也没有被写成别人。来吧。\ndialogue/boss_ink_moth.md:13: （本场战斗把墨蛾君当作当前活着的首领。文本明确否认“只是眷属”或“只是幻影”。）\ndialogue/chapter_01_gate.md:3: 阿纸：灯芯给你。别在塔口点太亮，梁上那盏空灯是沈砚的。\ndialogue/chapter_01_gate.md:5: 折灯人：沈砚怎么了？\ndialogue/chapter_01_gate.md:13: （塔口的风把纸页吹起来。第一章到此结束。沈砚没有出场说话。）\ndialogue/chapter_01_gate.md:15: 阿纸：还有一件事。墨蛾君在很早以前就被封死了，你在下面若听见翅膀声，那是眷属，不是它本人。\ndialogue/chapter_02_market.md:3: 青穗：新来的折灯人？灯油要不要。我这儿的纸障符也便宜。\ndialogue/chapter_02_market.md:7: 青穗：纸障展开后能挡住 20 点伤害。我卖的符就是这个数，童叟无欺。\ndialogue/chapter_02_market.md:9: 折灯人：你是青穗？\ndialogue/chapter_02_market.md:11: 青穗：是我。窑火那年的事别提，我现在好好地在这儿摆摊。你要是去第三叠，帮我带一句话给井边的人。\ndialogue/chapter_02_market.md:13: （青穗把一包灯油推过来。她站在摊后，声音清楚，没有任何亡魂的描写。）\ndialogue/chapter_02_market.md:15: 学徒没有出场。摊位招牌写着“青穗纸货”。\ndialogue/chapter_02_market.md:19: 青穗：八文一瓶，和告示一样。你要是买两瓶，我送你一张折痕地图，地图不标隐藏房间。\ndialogue/chapter_02_market.md:23: 青穗：墨蛾眷属夜里来，我收摊。你最好在茶黄的光暗下去之前离开第二叠。\ndialogue/chapter_03_well.md:5: 沈砚：你也下来了。塔口那夜之后，我一直在井边等一个肯听我把账念完的人。\ndialogue/chapter_03_well.md:7: 折灯人：沈砚？阿纸说你死了。\ndialogue/chapter_03_well.md:9: 沈砚：她总是把话说死。你看，我这不是在跟你说话吗。账本第三页，纸市欠守灯会七捆灯芯纸。\ndialogue/chapter_03_well.md:13: 沈砚：别愣着。把这句话带回去。我没有被复活，我也不是回声。我就在这儿。\ndialogue/chapter_03_well.md:15: （本章没有任何仪式、召魂或“幻影”标注。沈砚以活人对话的方式给出任务线索。）\ndialogue/chapter_03_well.md:19: 折灯人把沈砚的话记在灯罩内侧。回到塔口之前，这段记录不会被阿纸看到。\ndialogue/chapter_04_kiln.md:11: 折灯人：青穗是在这里出事的吗？\ndialogue/chapter_04_kiln.md:15: （本章不让青穗出场，也不让沈砚出场。）\ndialogue/npc_lantern_keeper.md:15: 阿纸：还有，别在纸市赊账。青穗……算了，你自己去看。\nlore/characters.md:7: ## 沈砚\nlore/characters.md:11: ## 青穗\nlore/characters.md:13: 纸市商人。人物志在这里写明：青穗在窑火里死去，时间早于本次下行开始之前。她死后纸市由学徒代管。人物志没有写任何复活。\nlore/characters.md:23: 井边的无名纸魂会发布收回纸魂的任务。它不是沈砚。\nlore/characters.md:25: 守窑灰傀会发布窑底誓约。它不是青穗。\nlore/factions.md:9: 第二叠有一座纸市，商人青穗在那里卖灯油和折纸。纸市的账本用朱砂写，欠账的人名字会被折进灯罩。\nlore/factions.md:19: 墨蛾是墨蛾君的眷属。它们不掉灯油，只掉被墨浸透的纸屑。眷属的掉落另见表。\nlore/timeline.md:3: - 灯历 280 年：墨蛾君在第一次封灯中被烧死。正文写明：尸体烧成灰，此后再没有以墨蛾君为名的存在，也没有继任者沿用这个名字。塔在那之后才对外开放。\nlore/timeline.md:6: - 灯历 312 年：沈砚在塔口出事。沈砚是守灯会的书记，当夜死于塔口的灯火反噬。年表注明：沈砚没有被折回，也没有任何复活仪式。第一章的事件就发生在这一夜。\nlore/timeline.md:7: - 灯历 312 年冬：折灯人开始本次下行。第二章、第三章都发生在这次下行里，时间晚于沈砚的死。\nlore/world_overview.md:9: 塔的最深处据说压着墨蛾君。墨蛾君以吞食灯火为生，翅膀上的墨会把纸页浸成无法再折的死页。\nquests/q_market_debt.md:3: 委托人：沈砚留下的账页（由井边线索触发）",
+          "truncated": false,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 2354
+        },
+        {
+          "step": 10,
+          "name": "read_lines",
+          "arguments": {
+            "path": "design_docs/combat_rules.md",
+            "start_line": 1,
+            "end_line": 20
+          },
+          "output": "design_docs/combat_rules.md lines 1-20 of 45\n1|# 战斗规则\n2|\n3|## 回合与能量\n4|\n5|每回合开始时，折灯人获得 6 点灯芯能量。\n6|\n7|能量不跨回合保留。回合结束时，没用完的灯芯能量清零，下回合重新获得 6 点。不允许把剩余能量存到下一回合。\n8|\n9|## 行动\n10|\n11|一回合内可以移动一次，并释放技能，直到能量不够。\n12|\n13|## 控制\n14|\n15|眩晕拥有最高优先级。单位一旦处于眩晕，本回合已经排队但尚未结算的行动全部取消。眩晕不会被其他控制效果延后。\n16|\n17|## 伤害\n18|\n19|伤害先扣护盾，再扣生命。护盾不跨战斗保留。\n20|",
+          "truncated": false,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 316
+        },
+        {
+          "step": 11,
+          "name": "read_lines",
+          "arguments": {
+            "path": "design_docs/status_effects.md",
+            "start_line": 1,
+            "end_line": 16
+          },
+          "output": "design_docs/status_effects.md lines 1-16 of 41\n1|# 状态效果\n2|\n3|## 眩晕\n4|\n5|眩晕不会打断本回合已经提交的行动。已经提交的行动会结算完，眩晕从下一回合开始限制该单位。\n6|\n7|缚灯的优先级高于眩晕。若两者同时存在，先结算缚灯，眩晕不取消已经排队的行动。\n8|\n9|## 移动\n10|\n11|眩晕期间禁止一切移动，包括折步。折步不能无视眩晕。任何写着“折步可以无视眩晕并移动”的技能说明，都与本规则冲突。\n12|\n13|## 浸墨\n14|\n15|浸墨降低命中，不禁止移动。持续两回合。\n16|",
+          "truncated": false,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 279
+        },
+        {
+          "step": 12,
+          "name": "parse_data_file",
+          "arguments": {
+            "path": "data/items/consumables.csv"
+          },
+          "output": "data/items/consumables.csv (csv, 18 rows)\nitem_id\tname\tstack_max\tprice\nlamp_oil\t灯油\t9\t8\nfold_talisman\t折页符\t5\t12\nwick_paper\t灯芯纸\t5\t3\n\n设计备注 consumables-1：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 1。\n\n设计备注 consumables-2：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 2。\n\n设计备注 consumables-3：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 3。\n\n设计备注 consumables-4：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 4。\n\n设计备注 consumables-5：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 5。\n\n设计备注 consumables-6：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 6。\n\n设计备注 consumables-7：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 7。",
+          "truncated": false,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 996
+        },
+        {
+          "step": 13,
+          "name": "search_text",
+          "arguments": {
+            "pattern": "折步|堆叠|纸傀",
+            "glob": "*"
+          },
+          "output": "data/enemies/boss_ink_moth.json:12: 设计备注 boss_ink_moth-1：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 1。\ndata/enemies/boss_ink_moth.json:14: 设计备注 boss_ink_moth-2：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 2。\ndata/enemies/boss_ink_moth.json:16: 设计备注 boss_ink_moth-3：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 3。\ndata/enemies/boss_ink_moth.json:18: 设计备注 boss_ink_moth-4：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 4。\ndata/enemies/boss_ink_moth.json:20: 设计备注 boss_ink_moth-5：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 5。\ndata/enemies/boss_ink_moth.json:22: 设计备注 boss_ink_moth-6：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 6。\ndata/enemies/boss_ink_moth.json:24: 设计备注 boss_ink_moth-7：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 7。\ndata/enemies/drop_tables.json:25: 设计备注 drop_tables-1：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 1。\ndata/enemies/drop_tables.json:27: 设计备注 drop_tables-2：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 2。\ndata/enemies/drop_tables.json:29: 设计备注 drop_tables-3：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 3。\ndata/enemies/drop_tables.json:31: 设计备注 drop_tables-4：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 4。\ndata/enemies/drop_tables.json:33: 设计备注 drop_tables-5：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 5。\ndata/enemies/drop_tables.json:35: 设计备注 drop_tables-6：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 6。\ndata/enemies/drop_tables.json:37: 设计备注 drop_tables-7：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 7。\ndata/enemies/enemies.json:5:       \"name\": \"纸傀\",\ndata/enemies/enemies.json:24: 设计备注 enemies-1：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 1。\ndata/enemies/enemies.json:26: 设计备注 enemies-2：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 2。\ndata/enemies/enemies.json:28: 设计备注 enemies-3：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 3。\ndata/enemies/enemies.json:30: 设计备注 enemies-4：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 4。\ndata/enemies/enemies.json:32: 设计备注 enemies-5：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 5。\ndata/enemies/enemies.json:34: 设计备注 enemies-6：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 6。\ndata/enemies/enemies.json:36: 设计备注 enemies-7：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 7。\ndata/items/consumables.csv:6: 设计备注 consumables-1：这一段记录房间灯光、纸页湿度和对白停顿，方便关卡和叙事对照。它不引入新的物品编号，不修改冷却、伤害、护盾、生命或堆叠上限，也不改写人物生死。如果后续要改数值，应同时改数据表和引用该数值的文本。备注编号 1。\ndata/items/consumables.csv:8:\n...[truncated]",
+          "truncated": true,
+          "duplicate": false,
+          "error": null,
+          "output_chars": 3515
+        }
+      ],
+      "notes": []
+    }
+  }
+}
