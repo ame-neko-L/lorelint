@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import io
+import re
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -9,6 +12,7 @@ pytest.importorskip("httpx")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from lorelint.llm import LLMResponse  # noqa: E402
 from lorelint.web import create_app  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,8 +29,24 @@ def test_web_index_is_served_by_fastapi(client: TestClient) -> None:
     assert response.status_code == 200
     assert "LoreLint" in response.text
     assert 'id="repo-select"' in response.text
-    assert "重复调用熔断" in response.text
-    assert "被 EvidenceVerifier 拒绝的引用" in response.text
+    assert (
+        "<title>LoreLint — AI Lore &amp; Balance Consistency Linter for Indie Game Studios</title>"
+        in response.text
+    )
+    assert "LoreLint — AI Lore & Balance Consistency Linter for Indie Game Studios" in response.text
+    assert "https://github.com/ame-neko-L/lorelint" in response.text
+    assert "Audit Your Files" in response.text
+    assert "Try Benchmark Demo" in response.text
+    assert "Audit Your Game Repo" in response.text
+    assert "Benchmark Compare" in response.text
+    assert "Cross-File Lore & Numeric Checks" in response.text
+    assert "Hard Evidence Verifier (Zero Hallucination)" in response.text
+    assert "CLI & CI Workflow Ready" in response.text
+    assert "Open Source CLI Free" in response.text
+    assert "Cloud Hosted Beta" in response.text
+    assert "Duplicate-call breaker" in response.text
+    assert "Rejected by EvidenceVerifier" in response.text
+    assert re.search(r"[\u4e00-\u9fff]", response.text) is None
 
 
 def test_web_config_exposes_sample_repo_and_mock_default(client: TestClient) -> None:
@@ -95,3 +115,191 @@ def test_web_rejects_unknown_repository_ids(client: TestClient) -> None:
     response = client.post("/api/run", json={"repo": "../sample_game_repo"})
     assert response.status_code == 404
     assert "unknown repository" in response.json()["detail"]
+
+
+def _zip_bytes(entries: list[tuple[str, bytes]]) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, content in entries:
+            archive.writestr(name, content)
+    return buffer.getvalue()
+
+
+def test_web_upload_audit_accepts_multiple_setting_files(client: TestClient) -> None:
+    response = client.post(
+        "/api/upload-audit",
+        files=[
+            (
+                "files",
+                ("world.md", b"The Lantern Keeper's cooldown is 2 turns.\n", "text/markdown"),
+            ),
+            ("files", ("skills.json", b'{"cooldown": 4}\n', "application/json")),
+        ],
+        data={"mode": "harness", "verifier": "true", "client": "mock"},
+    )
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["meta"]["source"] == "upload"
+    assert payload["meta"]["files"] == 2
+    assert payload["meta"]["zip"] is False
+    assert payload["meta"]["bytes"] == len(
+        b"The Lantern Keeper's cooldown is 2 turns.\n"
+    ) + len(b'{"cooldown": 4}\n')
+    assert payload["report"]["repo"] == "uploaded"
+    assert payload["report"]["conflicts"] == []
+    assert payload["report"]["rejected"] == []
+    assert any("Offline mock mode" in note for note in payload["report"]["notes"])
+
+
+def test_web_upload_audit_accepts_zip_bundle(client: TestClient) -> None:
+    archive = _zip_bytes(
+        [
+            ("docs/world.md", b"Cooldown rules live in two places.\n"),
+            ("data/skills.json", b'{"cooldown": 4}\n'),
+        ]
+    )
+    response = client.post(
+        "/api/upload-audit",
+        files={"files": ("bundle.zip", archive, "application/zip")},
+        data={"mode": "harness", "verifier": "true", "client": "mock"},
+    )
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["meta"]["zip"] is True
+    assert payload["meta"]["files"] == 2
+    assert payload["meta"]["bytes"] == len(b"Cooldown rules live in two places.\n") + len(
+        b'{"cooldown": 4}\n'
+    )
+
+
+def test_web_upload_audit_rejects_bad_suffix(client: TestClient) -> None:
+    response = client.post(
+        "/api/upload-audit",
+        files={"files": ("notes.exe", b"not a setting file", "application/octet-stream")},
+        data={"client": "mock"},
+    )
+    assert response.status_code == 400
+    assert "unsupported file type" in response.json()["detail"]
+
+
+def test_web_upload_audit_rejects_path_traversal_in_zip(client: TestClient) -> None:
+    archive = _zip_bytes([("../evil.md", b"should not be written\n")])
+    response = client.post(
+        "/api/upload-audit",
+        files={"files": ("bundle.zip", archive, "application/zip")},
+        data={"client": "mock"},
+    )
+    assert response.status_code == 400
+    assert "unsafe file path" in response.json()["detail"]
+
+
+def test_web_upload_audit_rejects_absolute_path(client: TestClient) -> None:
+    response = client.post(
+        "/api/upload-audit",
+        files={"files": ("/tmp/evil.md", b"should not be written\n", "text/markdown")},
+        data={"client": "mock"},
+    )
+    assert response.status_code == 400
+    assert "unsafe file path" in response.json()["detail"]
+
+
+def test_web_upload_audit_does_not_send_server_key_to_custom_base_url(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("LORELINT_API_KEY", "server-secret-should-not-leak")
+    response = client.post(
+        "/api/upload-audit",
+        files={"files": ("world.md", b"cooldown 2\n", "text/markdown")},
+        data={
+            "client": "real",
+            "base_url": "https://example.invalid/v1",
+        },
+    )
+    assert response.status_code == 400
+    assert "custom base_url requires a BYOK api_key" in response.json()["detail"]
+    assert "server-secret-should-not-leak" not in response.text
+
+
+def test_web_upload_audit_passes_byok_options_to_real_client(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    captured: list[dict[str, str | None]] = []
+
+    class FakeClient:
+        def __init__(
+            self,
+            base_url: str | None = None,
+            api_key: str | None = None,
+            model: str | None = None,
+            timeout: float = 120.0,
+        ) -> None:
+            self.api_key = api_key
+            self.base_url = base_url
+            self.model = model
+            self.timeout = timeout
+            captured.append(
+                {
+                    "base_url": base_url,
+                    "api_key": api_key,
+                    "model": model,
+                }
+            )
+
+        def complete(self, messages, tools=None) -> LLMResponse:
+            return LLMResponse(content='{"conflicts": []}')
+
+    monkeypatch.setattr("lorelint.web.OpenAICompatibleClient", FakeClient)
+    response = client.post(
+        "/api/upload-audit",
+        files={"files": ("world.md", b"cooldown 2\n", "text/markdown")},
+        data={
+            "client": "real",
+            "base_url": "https://example.test/v1",
+            "api_key": "byok-test-secret",
+            "model": "test-model",
+        },
+    )
+    assert response.status_code == 200, response.text
+    assert captured == [
+        {
+            "base_url": "https://example.test/v1",
+            "api_key": "byok-test-secret",
+            "model": "test-model",
+        }
+    ]
+    assert "byok-test-secret" not in response.text
+
+
+def test_web_upload_audit_redacts_byok_key_from_model_error(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class FailingClient:
+        def __init__(
+            self,
+            base_url: str | None = None,
+            api_key: str | None = None,
+            model: str | None = None,
+            timeout: float = 120.0,
+        ) -> None:
+            self.api_key = api_key
+            self.base_url = base_url
+            self.model = model
+            self.timeout = timeout
+
+        def complete(self, messages, tools=None) -> LLMResponse:
+            raise RuntimeError("provider rejected byok-error-secret")
+
+    monkeypatch.setattr("lorelint.web.OpenAICompatibleClient", FailingClient)
+    response = client.post(
+        "/api/upload-audit",
+        files={"files": ("world.md", b"cooldown 2\n", "text/markdown")},
+        data={
+            "client": "real",
+            "base_url": "https://example.test/v1",
+            "api_key": "byok-error-secret",
+            "model": "test-model",
+        },
+    )
+    assert response.status_code == 400
+    assert "provider rejected [redacted]" in response.json()["detail"]
+    assert "byok-error-secret" not in response.text
