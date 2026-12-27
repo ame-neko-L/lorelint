@@ -1,312 +1,723 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LoreLint · Web Demo</title>
+  <meta name="description" content="LoreLint finds cross-file lore, timeline, reference, and balance contradictions in indie game repositories and verifies every citation on disk.">
+  <title>LoreLint — AI Lore &amp; Balance Consistency Linter for Indie Game Studios</title>
   <style>
     :root {
       color-scheme: light;
-      --bg: #f4f1ea;
-      --panel: #fffdf8;
-      --ink: #25231f;
-      --muted: #6f6a61;
-      --line: #ded8cc;
-      --accent: #7a4b2a;
-      --accent-strong: #5f3519;
-      --danger: #9b2c2c;
-      --danger-bg: #fff1f0;
-      --warn: #8a5a00;
-      --warn-bg: #fff6df;
-      --ok: #23653a;
-      --ok-bg: #eef8f0;
-      --code-bg: #f0ece3;
-      --shadow: 0 1px 2px rgba(37, 35, 31, 0.05), 0 8px 24px rgba(37, 35, 31, 0.05);
+      --bg: #f7f8fc;
+      --surface: #ffffff;
+      --surface-soft: #fbfcff;
+      --ink: #0f172a;
+      --muted: #5b6475;
+      --line: #e2e8f0;
+      --line-strong: #cbd5e1;
+      --accent: #4f46e5;
+      --accent-2: #2563eb;
+      --accent-soft: #eef2ff;
+      --accent-line: #c7d2fe;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --code-bg: #f1f5f9;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow: 0 12px 34px rgba(15, 23, 42, 0.08);
+      --shadow-soft: 0 8px 24px rgba(15, 23, 42, 0.05);
+      --radius: 18px;
     }
 
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
 
     body {
       margin: 0;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 8% 0%, rgba(199, 210, 254, 0.55), transparent 34rem),
+        radial-gradient(circle at 96% 8%, rgba(191, 219, 254, 0.35), transparent 30rem),
+        var(--bg);
       color: var(--ink);
-      font-family: "Segoe UI", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
 
+    a { color: inherit; }
     code, pre {
-      font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+      font-family: "Cascadia Code", SFMono-Regular, Consolas, "Liberation Mono", monospace;
     }
+    ::selection { background: #c7d2fe; color: #1e1b4b; }
 
-    .page {
-      width: min(1180px, calc(100% - 32px));
+    .container {
+      width: min(1160px, calc(100% - 32px));
       margin: 0 auto;
-      padding: 28px 0 64px;
     }
 
-    header.hero {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 24px;
-      margin-bottom: 22px;
-      padding-bottom: 18px;
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.86);
       border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
     }
 
-    header.hero h1 {
-      margin: 0;
-      font-size: clamp(1.8rem, 4vw, 2.7rem);
-      letter-spacing: -0.03em;
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+      min-height: 68px;
     }
 
-    header.hero h1 span {
-      color: var(--accent);
-      font-weight: 500;
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      font-size: 1.06rem;
     }
 
-    header.hero p {
-      margin: 8px 0 0;
-      max-width: 720px;
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      color: #fff;
+      background: linear-gradient(135deg, #4f46e5, #2563eb);
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.22);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-left: auto;
+    }
+
+    .nav-links a {
       color: var(--muted);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
     }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 18px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 120ms ease, background 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:focus-visible, .tab:focus-visible, .icon-btn:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid rgba(79, 70, 229, 0.28);
+      outline-offset: 2px;
+    }
+    .btn:disabled { opacity: 0.58; cursor: not-allowed; transform: none; }
+
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.22);
+    }
+
+    .btn.secondary {
+      background: #fff;
+      border-color: var(--line-strong);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: var(--accent);
+    }
+
+    .btn.small {
+      min-height: 36px;
+      padding: 0 13px;
+      font-size: 0.84rem;
+    }
+
+    .hero-section { padding: 70px 0 38px; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: 48px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 6px 11px;
+      border: 1px solid var(--accent-line);
+      border-radius: 999px;
+      background: rgba(238, 242, 255, 0.86);
+      color: #4338ca;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .hero-copy h1 {
+      margin: 0 0 20px;
+      font-size: clamp(2.25rem, 4.8vw, 4.05rem);
+      line-height: 1.06;
+      letter-spacing: -0.05em;
+      font-weight: 850;
+    }
+
+    .hero-copy h1 .title-accent {
+      color: var(--accent);
+      background: linear-gradient(135deg, #4f46e5, #2563eb);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      max-width: 680px;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.5vw, 1.12rem);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .hero-trust {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .hero-trust span::before {
+      content: "✓";
+      margin-right: 7px;
+      color: var(--ok);
+      font-weight: 900;
+    }
+
+    .hero-preview { position: relative; }
+    .hero-preview::before {
+      content: "";
+      position: absolute;
+      inset: 12% -8% -8% 10%;
+      z-index: 0;
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.14), rgba(37, 99, 235, 0.08));
+      filter: blur(8px);
+    }
+
+    .preview-window {
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      border: 1px solid rgba(199, 210, 254, 0.9);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 24px 60px rgba(30, 41, 59, 0.14);
+      transform: rotate(1.1deg);
+    }
+
+    .preview-topbar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #f8faff;
+    }
+
+    .preview-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+
+    .preview-label {
+      margin-left: 6px;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .preview-status {
+      margin-left: auto;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .preview-body { padding: 20px; }
+    .preview-kicker { color: var(--accent); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+    .preview-body h3 { margin: 8px 0 6px; font-size: 1.02rem; letter-spacing: -0.01em; }
+    .preview-body > p { margin: 0; color: var(--muted); font-size: 0.86rem; }
+
+    .preview-evidence {
+      margin-top: 16px;
+      padding: 13px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fafbff;
+    }
+
+    .preview-evidence + .preview-evidence { margin-top: 8px; }
+    .preview-evidence code { color: #4338ca; font-size: 0.76rem; font-weight: 700; }
+    .preview-evidence blockquote { margin: 7px 0 0; color: #334155; font-size: 0.78rem; }
+
+    .preview-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 13px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .preview-footer span { color: var(--ok); font-weight: 800; }
+
+    .section { padding: 56px 0; }
+    .section-head { max-width: 760px; margin-bottom: 28px; }
+    .section-head h2 { margin: 0 0 10px; font-size: clamp(1.7rem, 3vw, 2.45rem); line-height: 1.12; letter-spacing: -0.04em; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 1rem; }
+
+    .capability-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .capability-card {
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.86);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .capability-icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      margin-bottom: 17px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .capability-icon svg { width: 22px; height: 22px; }
+    .capability-card h3 { margin: 0 0 8px; font-size: 1.03rem; letter-spacing: -0.02em; }
+    .capability-card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+    .workbench-section {
+      scroll-margin-top: 88px;
+      padding: 58px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(238, 242, 255, 0.45), rgba(255, 255, 255, 0.72));
+    }
+
+    .workbench-shell {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcff;
+    }
+
+    .tab {
+      min-height: 44px;
+      padding: 0 17px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tab:hover { color: var(--ink); background: rgba(255, 255, 255, 0.7); }
+    .tab.active {
+      border-color: var(--line);
+      background: #fff;
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-panel { padding: 26px; }
+
+    .status {
+      display: none;
+      margin: 14px 26px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .status.visible { display: block; }
+    .status.running { border-color: var(--accent-line); background: var(--accent-soft); color: #3730a3; }
+    .status.success { border-color: #a7f3d0; background: var(--ok-bg); color: #065f46; }
+    .status.error { border-color: #fecaca; background: var(--danger-bg); color: #991b1b; }
 
     .panel {
-      background: var(--panel);
       border: 1px solid var(--line);
-      border-radius: 14px;
-      box-shadow: var(--shadow);
+      border-radius: 15px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
       padding: 20px;
-      margin-bottom: 18px;
     }
 
-    form.controls {
+    .audit-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(150px, 1fr)) auto auto;
-      gap: 14px;
-      align-items: end;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: 22px;
+      align-items: start;
     }
 
-    label.field {
+    .audit-form { display: grid; gap: 16px; }
+    .audit-copy h3, .benchmark-intro h3 { margin: 0 0 8px; font-size: 1.2rem; letter-spacing: -0.02em; }
+    .audit-copy p, .benchmark-intro p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+    .drop-zone {
+      display: grid;
+      place-items: center;
+      gap: 8px;
+      min-height: 196px;
+      padding: 26px 20px;
+      border: 1.5px dashed #c7d2fe;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #f8faff, #fff);
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
+    }
+
+    .drop-zone:hover, .drop-zone.dragging {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .drop-icon {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: #fff;
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .drop-icon svg { width: 24px; height: 24px; }
+    .drop-zone strong { font-size: 1rem; }
+    .drop-zone .drop-sub { color: var(--muted); font-size: 0.84rem; }
+    .drop-zone .drop-meta { color: #64748b; font-size: 0.76rem; font-weight: 600; }
+
+    .file-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 22px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 4px 7px 4px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .file-chip .file-size { color: var(--muted); font-weight: 500; }
+
+    .icon-btn {
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #f1f5f9;
+      color: #475569;
+      font: inherit;
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover { background: #fee2e2; color: var(--danger); }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    fieldset {
+      min-width: 0;
+      margin: 0;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fff;
+    }
+
+    legend {
+      padding: 0 6px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .radio-stack { display: grid; gap: 8px; }
+
+    .radio-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 11px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+
+    .radio-card:hover { border-color: var(--accent-line); background: #fbfcff; }
+    .radio-card:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+    .radio-card input { margin-top: 3px; accent-color: var(--accent); }
+    .radio-card strong { display: block; font-size: 0.84rem; }
+    .radio-card span { display: block; color: var(--muted); font-size: 0.75rem; }
+
+    .byok-fields {
+      display: grid;
+      gap: 10px;
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top: 1px solid var(--line);
+    }
+
+    .field {
       display: flex;
       flex-direction: column;
       gap: 6px;
       color: var(--muted);
-      font-size: 0.86rem;
-      font-weight: 600;
+      font-size: 0.8rem;
+      font-weight: 700;
     }
 
-    select, input[type="number"] {
+    input[type="text"], input[type="password"], input[type="url"], select {
       width: 100%;
       min-height: 40px;
-      border: 1px solid var(--line);
+      padding: 8px 10px;
+      border: 1px solid var(--line-strong);
       border-radius: 9px;
       background: #fff;
       color: var(--ink);
-      padding: 8px 10px;
       font: inherit;
-    }
-
-    select:focus, input:focus, button:focus-visible {
-      outline: 2px solid rgba(122, 75, 42, 0.35);
-      outline-offset: 1px;
-      border-color: var(--accent);
-    }
-
-    label.checkbox {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 40px;
-      padding: 8px 10px;
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      background: #fff;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    label.checkbox input { width: 17px; height: 17px; accent-color: var(--accent); }
-
-    button {
-      min-height: 40px;
-      border: 1px solid var(--accent);
-      border-radius: 9px;
-      padding: 8px 16px;
-      background: var(--accent);
-      color: #fff;
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 120ms ease, transform 120ms ease;
-    }
-
-    button.secondary {
-      background: #fff;
-      color: var(--accent-strong);
-    }
-
-    button:hover:not(:disabled) { transform: translateY(-1px); }
-    button.primary:hover:not(:disabled) { background: var(--accent-strong); }
-    button.secondary:hover:not(:disabled) { background: #f7f1e7; }
-    button:disabled { cursor: wait; opacity: 0.58; transform: none; }
-
-    .hint {
-      margin-top: 12px;
-      color: var(--muted);
       font-size: 0.88rem;
     }
 
-    .hint strong { color: var(--ink); }
+    input::placeholder { color: #94a3b8; }
 
-    #status {
-      display: none;
-      margin-bottom: 18px;
-      padding: 12px 16px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: var(--panel);
-    }
-
-    #status.visible { display: block; }
-    #status.success { border-color: #b9d8c1; background: var(--ok-bg); color: var(--ok); }
-    #status.error { border-color: #e4b5b0; background: var(--danger-bg); color: var(--danger); }
-    #status.running { border-color: #e3cf9d; background: var(--warn-bg); color: var(--warn); }
-
-    section.results { margin-top: 26px; }
-    section.results[hidden] { display: none; }
-
-    h2 {
-      margin: 0 0 14px;
-      font-size: 1.45rem;
-      letter-spacing: -0.02em;
-    }
-
-    h3 {
+    .checkbox {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin: 0 0 12px;
-      font-size: 1.08rem;
-    }
-
-    .count {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 24px;
-      height: 22px;
-      padding: 0 7px;
-      border-radius: 999px;
-      background: var(--code-bg);
-      color: var(--muted);
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .report-body > .block {
-      margin-top: 18px;
-      padding-top: 18px;
-      border-top: 1px solid var(--line);
-    }
-
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
-      gap: 10px;
-    }
-
-    .stat {
-      padding: 11px 12px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: #fcfaf4;
-    }
-
-    .stat .label {
-      display: block;
-      color: var(--muted);
-      font-size: 0.76rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-    }
-
-    .stat .value {
-      display: block;
-      margin-top: 4px;
-      font-size: 1.02rem;
-      font-weight: 700;
-      overflow-wrap: anywhere;
-    }
-
-    .notes {
-      margin: 12px 0 0;
-      padding-left: 20px;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .empty, .muted {
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
+      gap: 9px;
+      min-height: 40px;
+      padding: 8px 10px;
       border: 1px solid var(--line);
       border-radius: 10px;
       background: #fff;
+      color: var(--ink);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
+    .checkbox input { width: 17px; height: 17px; accent-color: var(--accent); }
+
+    .mode-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: end;
     }
 
-    th, td {
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--line);
-      text-align: left;
-      vertical-align: top;
-    }
-
-    th {
-      background: #f8f4ea;
+    .hint {
+      margin-top: 10px;
       color: var(--muted);
-      font-size: 0.78rem;
-      letter-spacing: 0.02em;
-      white-space: nowrap;
+      font-size: 0.8rem;
     }
 
+    .privacy-note {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      padding: 11px 12px;
+      border: 1px solid #dbeafe;
+      border-radius: 11px;
+      background: #eff6ff;
+      color: #1e40af;
+      font-size: 0.78rem;
+    }
+
+    .privacy-note strong { color: #1d4ed8; }
+
+    .results { margin-top: 20px; }
+    .results h2 { margin: 0 0 12px; font-size: 1.25rem; letter-spacing: -0.02em; }
+    .report-body { line-height: 1.5; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 9px;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 10px 11px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fbfcff;
+    }
+
+    .stat .label { color: var(--muted); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; }
+    .stat .value { color: var(--ink); font-size: 0.86rem; font-weight: 750; overflow-wrap: anywhere; }
+
+    .notes { margin: 12px 0 0; padding-left: 18px; color: var(--muted); font-size: 0.8rem; }
+    .notes li + li { margin-top: 4px; }
+
+    .block { margin-top: 22px; }
+    .block h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 0.98rem; letter-spacing: -0.01em; }
+    .count {
+      display: inline-grid;
+      place-items: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .muted { color: var(--muted); }
+    .empty { margin: 0; color: var(--muted); font-size: 0.86rem; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 11px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #f8faff; color: #475569; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; }
     tr:last-child td { border-bottom: 0; }
-    tr.row-danger td { background: #fff7f6; }
-
-    td.args code {
-      display: block;
-      max-width: 370px;
-      overflow-x: auto;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      font-size: 0.78rem;
-    }
+    .row-danger { background: #fff7f7; }
+    td.args code { display: block; max-width: 290px; white-space: pre-wrap; overflow-wrap: anywhere; }
 
     .badge {
-      display: inline-block;
-      padding: 1px 7px;
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      line-height: 1.5;
+      font-size: 0.7rem;
+      font-weight: 800;
+      line-height: 1.3;
       white-space: nowrap;
     }
 
     .badge.yes { background: var(--warn-bg); color: var(--warn); }
-    .badge.no { background: #f1eee7; color: var(--muted); }
+    .badge.no { background: #f1f5f9; color: #64748b; }
     .badge.danger { background: var(--danger-bg); color: var(--danger); }
-    .badge.category { background: #eee7dc; color: var(--accent-strong); }
+    .badge.category { background: var(--accent-soft); color: #4338ca; }
     .badge.severity-high { background: var(--danger-bg); color: var(--danger); }
     .badge.severity-medium { background: var(--warn-bg); color: var(--warn); }
     .badge.severity-low { background: var(--ok-bg); color: var(--ok); }
@@ -318,29 +729,23 @@
       overflow: auto;
       border-radius: 8px;
       background: var(--code-bg);
-      font-size: 0.78rem;
+      color: #334155;
+      font-size: 0.76rem;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
 
-    details summary {
-      cursor: pointer;
-      color: var(--accent);
-      font-weight: 600;
-    }
+    details summary { cursor: pointer; color: var(--accent); font-weight: 700; font-size: 0.82rem; }
 
     .conflict-card {
       margin-top: 12px;
       padding: 16px;
       border: 1px solid var(--line);
-      border-radius: 11px;
+      border-radius: 12px;
       background: #fff;
     }
 
-    .conflict-card.rejected-card {
-      border-color: #e7c3bf;
-      background: #fffafa;
-    }
+    .conflict-card.rejected-card { border-color: #fecaca; background: #fffafa; }
 
     .conflict-head {
       display: flex;
@@ -350,51 +755,42 @@
       margin-bottom: 8px;
     }
 
-    .conflict-head .id {
-      color: var(--muted);
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    .conflict-summary { margin: 0 0 12px; font-weight: 600; }
+    .conflict-head .id { color: var(--muted); font-size: 0.8rem; font-weight: 800; }
+    .conflict-summary { margin: 0 0 12px; font-weight: 700; }
 
     .evidence-list {
+      display: grid;
+      gap: 8px;
       margin: 0;
       padding: 0;
       list-style: none;
-      display: grid;
-      gap: 8px;
     }
 
     .evidence-item {
       padding: 9px 11px;
-      border-left: 3px solid #cdbfa8;
+      border-left: 3px solid #a5b4fc;
       border-radius: 0 8px 8px 0;
-      background: #faf7f0;
+      background: #f8faff;
     }
 
     .evidence-location {
       display: inline-block;
-      color: var(--accent-strong);
-      font-size: 0.8rem;
-      font-weight: 700;
+      color: #4338ca;
+      font-size: 0.78rem;
+      font-weight: 800;
       overflow-wrap: anywhere;
     }
 
     blockquote {
       margin: 5px 0 0;
-      color: #4e4a43;
+      color: #475569;
       font-family: "Cascadia Code", Consolas, monospace;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
 
-    .suggestion {
-      margin: 12px 0 0;
-      color: #51483d;
-      font-size: 0.9rem;
-    }
+    .suggestion { margin: 12px 0 0; color: #475569; font-size: 0.86rem; }
 
     .reasons {
       margin: 0 0 12px;
@@ -402,21 +798,29 @@
       border-radius: 8px;
       background: var(--danger-bg);
       color: var(--danger);
-      font-size: 0.86rem;
+      font-size: 0.82rem;
     }
 
     .reasons li + li { margin-top: 4px; }
+    .error-text { color: var(--danger); font-size: 0.78rem; }
 
-    .error-text { color: var(--danger); font-size: 0.8rem; }
+    .benchmark-intro { margin-bottom: 16px; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(140px, 1fr)) auto auto;
+      gap: 12px;
+      align-items: end;
+    }
 
     .compare-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
+      gap: 14px;
+      margin-top: 16px;
     }
 
-    .compare-grid > .panel { margin-bottom: 0; }
-
+    .compare-grid > .panel { margin: 0; }
     .compare-heading {
       display: flex;
       align-items: center;
@@ -426,109 +830,462 @@
       border-bottom: 1px solid var(--line);
     }
 
-    .compare-heading h3 { margin: 0; }
+    .compare-heading h3 { margin: 0; font-size: 1rem; }
+    .compare-note { margin: 8px 0 0; color: var(--muted); font-size: 0.8rem; }
 
-    .footnote {
-      margin-top: 26px;
-      color: var(--muted);
-      font-size: 0.82rem;
+    .plans-section { scroll-margin-top: 88px; padding: 66px 0 78px; }
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
     }
 
+    .plan-card {
+      display: flex;
+      flex-direction: column;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .plan-card.featured {
+      border-color: var(--accent-line);
+      background: linear-gradient(180deg, #f8faff, #fff 55%);
+      box-shadow: 0 18px 48px rgba(79, 70, 229, 0.12);
+    }
+
+    .plan-card h3 { margin: 0; font-size: 1.22rem; letter-spacing: -0.02em; }
+    .plan-price { margin: 10px 0 4px; font-size: 2.25rem; font-weight: 850; letter-spacing: -0.05em; line-height: 1; }
+    .plan-price.small { font-size: 1.35rem; letter-spacing: -0.03em; }
+    .plan-card > p { margin: 8px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .plan-list { display: grid; gap: 8px; margin: 20px 0 24px; padding: 0; list-style: none; color: #334155; font-size: 0.88rem; }
+    .plan-list li::before { content: "✓"; margin-right: 8px; color: var(--ok); font-weight: 900; }
+    .plan-card .btn { margin-top: auto; align-self: flex-start; }
+
+    .site-footer { padding: 34px 0; border-top: 1px solid var(--line); background: #fff; }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; }
+    .footer-brand p { margin: 8px 0 0; color: var(--muted); font-size: 0.86rem; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; font-size: 0.86rem; font-weight: 700; }
+    .footer-links a { color: var(--muted); text-decoration: none; }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-note { margin-top: 22px; color: var(--muted); font-size: 0.78rem; }
+
     @media (max-width: 1040px) {
-      form.controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      form.controls button { width: 100%; }
+      .hero-grid { grid-template-columns: 1fr; gap: 34px; }
+      .hero-preview { max-width: 660px; }
+      .capability-grid { grid-template-columns: 1fr; }
+      .audit-grid { grid-template-columns: 1fr; }
+      .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .controls .btn { width: 100%; }
       .compare-grid { grid-template-columns: 1fr; }
     }
 
-    @media (max-width: 640px) {
-      .page { width: min(100% - 20px, 1180px); padding-top: 18px; }
-      form.controls { grid-template-columns: 1fr; }
-      header.hero { align-items: flex-start; flex-direction: column; }
+    @media (max-width: 760px) {
+      .nav-links { display: none; }
+      .hero-section { padding-top: 48px; }
+      .option-grid { grid-template-columns: 1fr; }
+      .plan-grid { grid-template-columns: 1fr; }
+      .tab-panel { padding: 18px; }
+      .status { margin: 12px 18px; }
+      .preview-window { transform: none; }
+    }
+
+    @media (max-width: 560px) {
+      .container { width: min(100% - 22px, 1160px); }
+      .nav { min-height: 60px; }
+      .nav-actions .btn { min-height: 38px; padding: 0 12px; font-size: 0.82rem; }
+      .hero-copy h1 { font-size: clamp(2rem, 11vw, 2.75rem); }
+      .hero-actions .btn { width: 100%; }
+      .controls { grid-template-columns: 1fr; }
+      .mode-row { grid-template-columns: 1fr; }
+      .mode-row .btn { width: 100%; }
+      .tabs { padding: 8px; }
+      .tab { width: 100%; }
+      .audit-grid { gap: 16px; }
     }
   </style>
 </head>
 <body>
-  <div class="page">
-    <header class="hero">
-      <div>
-        <h1>LoreLint <span>Web Demo</span></h1>
-        <p>
-          让 Agent 用只读工具审计游戏仓库，再用 EvidenceVerifier 对每条引用做文件、行号和原文校验。
-          页面默认使用与 <code>--mock</code> 等价的离线客户端，不需要 API key。
-        </p>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        LoreLint
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#features">Features</a>
+        <a href="#demo">Workbench</a>
+        <a href="#plans">Plans</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn secondary small" href="https://github.com/ame-neko-L/lorelint" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <section class="panel" aria-labelledby="controls-title">
-      <form class="controls" id="run-form" autocomplete="off">
-        <label class="field">
-          游戏仓库
-          <select id="repo-select" aria-label="游戏仓库"></select>
-        </label>
-        <label class="field">
-          模型客户端
-          <select id="client-select" aria-label="模型客户端"></select>
-        </label>
-        <label class="field">
-          运行模式
-          <select id="mode-select" aria-label="运行模式"></select>
-        </label>
-        <label class="checkbox">
-          <input type="checkbox" id="verifier-checkbox" checked>
-          启用 EvidenceVerifier
-        </label>
-        <button type="submit" class="primary" id="run-button">运行审计</button>
-        <button type="button" class="secondary" id="compare-button">对比 Baseline / Harness</button>
-      </form>
-      <div class="hint" id="config-hint">正在读取配置…</div>
-    </section>
-
-    <div id="status" role="status" aria-live="polite"></div>
-
-    <section class="results" id="run-section" hidden>
-      <h2>运行结果</h2>
-      <div class="panel report-body" id="run-report"></div>
-    </section>
-
-    <section class="results" id="compare-section" hidden>
-      <h2>FullContextBaseline 与 AgentHarness 对比</h2>
-      <div class="panel">
-        <div id="compare-scores"></div>
-        <p class="hint" id="compare-note"></p>
-      </div>
-      <div class="compare-grid">
-        <div class="panel">
-          <div class="compare-heading">
-            <h3>FullContextBaseline</h3>
+  <main id="top">
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">Evidence-checked consistency audits</div>
+          <h1 aria-label="LoreLint — AI Lore & Balance Consistency Linter for Indie Game Studios"><span class="title-accent">LoreLint</span> — AI Lore & Balance Consistency Linter for Indie Game Studios</h1>
+          <p>
+            Find contradictory lore, dangling IDs, and mismatched numbers across your design docs,
+            quests, dialogue, and data tables. The EvidenceVerifier checks every finding against a
+            real file, a valid line range, and a verbatim quote on disk before it reaches the report.
+          </p>
+          <div class="hero-actions">
+            <button class="btn primary" type="button" id="hero-audit">Audit Your Files</button>
+            <button class="btn secondary" type="button" id="hero-benchmark">Try Benchmark Demo</button>
+            <a class="btn ghost" href="https://github.com/ame-neko-L/lorelint" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
           </div>
-          <div class="report-body" id="baseline-report"></div>
-        </div>
-        <div class="panel">
-          <div class="compare-heading">
-            <h3>AgentHarness</h3>
+          <div class="hero-trust">
+            <span>No files retained</span>
+            <span>Citation verifier built in</span>
+            <span>Free offline demo available</span>
           </div>
-          <div class="report-body" id="harness-report"></div>
+        </div>
+
+        <div class="hero-preview" aria-label="Example of a verified LoreLint finding">
+          <div class="preview-window">
+            <div class="preview-topbar">
+              <span class="preview-dot"></span>
+              <span class="preview-dot"></span>
+              <span class="preview-dot"></span>
+              <span class="preview-label">lorelint / audit</span>
+              <span class="preview-status">Verified</span>
+            </div>
+            <div class="preview-body">
+              <div class="preview-kicker">numeric_mismatch</div>
+              <h3>Cooldown differs across source files</h3>
+              <p>Dialogue says 2 turns. The skill table says 4. Both quotes are checked on disk.</p>
+              <div class="preview-evidence">
+                <code>dialogue/npc_lantern_keeper.md:3</code>
+                <blockquote>“Cooldown 2 turns.”</blockquote>
+              </div>
+              <div class="preview-evidence">
+                <code>data/skills/wick_slash.json:4</code>
+                <blockquote>"cooldown": 4</blockquote>
+              </div>
+              <div class="preview-footer">
+                Evidence verified against repository files
+                <span>✓</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <p class="footnote">
-      真实模型通过服务端的 <code>LORELINT_BASE_URL</code>、<code>LORELINT_API_KEY</code> 和
-      <code>LORELINT_MODEL</code> 配置，API key 不会从浏览器提交。核心 CLI 不依赖本页面。
-    </p>
-  </div>
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>Built for the way game content actually drifts</h2>
+          <p>
+            LoreLint treats consistency as an evidence problem, not a vibe check. It searches
+            across files, follows references, and refuses to accept a claim without a real citation.
+          </p>
+        </div>
+        <div class="capability-grid">
+          <article class="capability-card">
+            <div class="capability-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 7h7"></path>
+                <path d="M4 12h5"></path>
+                <path d="M4 17h8"></path>
+                <path d="M14 7h6"></path>
+                <path d="M16 12h4"></path>
+                <path d="M17 17h3"></path>
+              </svg>
+            </div>
+            <h3>Cross-File Lore & Numeric Checks</h3>
+            <p>
+              Compare dialogue, quests, design docs, and data tables instead of reviewing each
+              file in isolation. Find numbers, IDs, timelines, and rules that disagree.
+            </p>
+          </article>
+
+          <article class="capability-card">
+            <div class="capability-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l7 3v5c0 4.5-2.8 7.7-7 9-4.2-1.3-7-4.5-7-9V6l7-3z"></path>
+                <path d="M9 12l2 2 4-4"></path>
+              </svg>
+            </div>
+            <h3>Hard Evidence Verifier (Zero Hallucination)</h3>
+            <p>
+              Every finding cites a real file, a valid line range, and a verbatim quote. The
+              EvidenceVerifier rejects unsupported citations before the report is shown.
+            </p>
+          </article>
+
+          <article class="capability-card">
+            <div class="capability-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 6l4 3-4 3"></path>
+                <path d="M11 14h8"></path>
+                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+              </svg>
+            </div>
+            <h3>CLI & CI Workflow Ready</h3>
+            <p>
+              Run <code>lorelint check</code> and <code>lorelint eval</code> locally, bring your own
+              model key, and use the deterministic test suite to keep audits reproducible in CI.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="workbench-section" id="demo">
+      <div class="container">
+        <div class="section-head">
+          <h2>Try it on your files, or inspect the controlled benchmark</h2>
+          <p>
+            Upload a small setting bundle and run a live audit, or compare the full-context
+            baseline against the tool-using harness on the bundled sample game repository.
+          </p>
+        </div>
+
+        <div class="workbench-shell">
+          <div class="tabs" role="tablist" aria-label="LoreLint workbench">
+            <button class="tab active" type="button" id="tab-audit" role="tab" aria-selected="true" aria-controls="panel-audit">Audit Your Game Repo</button>
+            <button class="tab" type="button" id="tab-benchmark" role="tab" aria-selected="false" aria-controls="panel-benchmark">Benchmark Compare</button>
+          </div>
+
+          <div id="status" class="status" role="status" aria-live="polite"></div>
+
+          <div class="tab-panel" id="panel-audit" role="tabpanel" aria-labelledby="tab-audit">
+            <div class="audit-grid">
+              <div class="audit-copy">
+                <h3>Audit Your Game Repo</h3>
+                <p>
+                  Upload one <code>.zip</code> or up to 50 setting files. LoreLint extracts the
+                  bundle into a temporary directory, runs the audit, and deletes it after the request.
+                </p>
+                <div class="privacy-note" style="margin-top: 16px;">
+                  <span aria-hidden="true">🔒</span>
+                  <span><strong>Request-scoped only.</strong> Files are not retained. BYOK keys are used in memory for this request and are never written to disk or logs.</span>
+                </div>
+              </div>
+
+              <form class="audit-form" id="upload-form" enctype="multipart/form-data" autocomplete="off">
+                <input type="file" id="file-input" name="files" multiple hidden accept=".zip,.md,.txt,.json,.csv,.yaml">
+                <div class="drop-zone" id="drop-zone" role="button" tabindex="0" aria-label="Choose a .zip or setting files to audit">
+                  <div class="drop-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 16V4"></path>
+                      <path d="M7 9l5-5 5 5"></path>
+                      <path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"></path>
+                    </svg>
+                  </div>
+                  <strong>Drop a .zip or select setting files</strong>
+                  <span class="drop-sub">.md, .txt, .json, .csv, .yaml</span>
+                  <span class="drop-meta">Max 2 MB · up to 50 files · one .zip by itself</span>
+                </div>
+                <div class="file-list" id="file-list"><span class="muted">No files selected.</span></div>
+
+                <div class="option-grid">
+                  <fieldset>
+                    <legend>Model mode</legend>
+                    <div class="radio-stack">
+                      <label class="radio-card">
+                        <input type="radio" name="audit-client" value="mock" checked>
+                        <span><strong>Free Mock Mode</strong><span>No API key required. Deterministic offline demo.</span></span>
+                      </label>
+                      <label class="radio-card">
+                        <input type="radio" name="audit-client" value="real">
+                        <span><strong>BYOK (Bring Your Own OpenAI-Compatible API Key)</strong><span>Send this request to your chosen endpoint.</span></span>
+                      </label>
+                    </div>
+                    <div class="byok-fields" id="byok-fields" hidden>
+                      <label class="field">
+                        Base URL
+                        <input type="url" id="upload-base-url" name="base_url" placeholder="https://api.openai.com/v1" autocomplete="off">
+                      </label>
+                      <label class="field">
+                        API key
+                        <input type="password" id="upload-api-key" name="api_key" placeholder="sk-..." autocomplete="off">
+                      </label>
+                      <label class="field">
+                        Model
+                        <input type="text" id="upload-model" name="model" placeholder="gpt-4o-mini" autocomplete="off">
+                      </label>
+                    </div>
+                  </fieldset>
+
+                  <div class="option-stack">
+                    <label class="checkbox">
+                      <input type="checkbox" id="upload-verifier" checked>
+                      Enable EvidenceVerifier
+                    </label>
+                    <label class="field">
+                      Mode
+                      <select id="upload-mode" name="mode">
+                        <option value="harness">Agent Harness (tool loop)</option>
+                        <option value="baseline">Full-Context Baseline (single prompt)</option>
+                      </select>
+                    </label>
+                    <button class="btn primary" type="submit" id="upload-button">Run audit</button>
+                  </div>
+                </div>
+
+                <p class="hint" id="upload-hint">
+                  Free Mock Mode runs offline and shows the deterministic demo pipeline. Use BYOK for a real audit of your own files.
+                </p>
+              </form>
+            </div>
+
+            <section class="results" id="upload-results" hidden>
+              <h2>Audit results</h2>
+              <div class="panel report-body" id="upload-report"></div>
+            </section>
+          </div>
+
+          <div class="tab-panel" id="panel-benchmark" role="tabpanel" aria-labelledby="tab-benchmark" hidden>
+            <div class="benchmark-intro">
+              <h3>Benchmark Compare</h3>
+              <p>
+                The bundled <code>sample_game_repo</code> has 16 planted consistency bugs. Run the
+                selected repository once, or compare FullContextBaseline against AgentHarness with
+                the EvidenceVerifier toggle below.
+              </p>
+            </div>
+
+            <section class="panel" aria-labelledby="controls-title">
+              <form class="controls" id="run-form" autocomplete="off">
+                <label class="field">
+                  Game repository
+                  <select id="repo-select" aria-label="Game repository"></select>
+                </label>
+                <label class="field">
+                  Model client
+                  <select id="client-select" aria-label="Model client"></select>
+                </label>
+                <label class="field">
+                  Run mode
+                  <select id="mode-select" aria-label="Run mode"></select>
+                </label>
+                <label class="checkbox">
+                  <input type="checkbox" id="verifier-checkbox" checked>
+                  Enable EvidenceVerifier
+                </label>
+                <button type="submit" class="btn primary" id="run-button">Run selected repo</button>
+                <button type="button" class="btn secondary" id="compare-button">Compare Baseline / Harness</button>
+              </form>
+              <div class="hint" id="config-hint">Loading configuration…</div>
+            </section>
+
+            <section class="results" id="run-section" hidden>
+              <h2>Run report</h2>
+              <div class="panel report-body" id="run-report"></div>
+            </section>
+
+            <section class="results" id="compare-section" hidden>
+              <h2>FullContextBaseline vs AgentHarness</h2>
+              <div class="panel">
+                <div id="compare-scores"></div>
+                <p class="compare-note" id="compare-note"></p>
+              </div>
+              <div class="compare-grid">
+                <div class="panel">
+                  <div class="compare-heading">
+                    <h3>FullContextBaseline</h3>
+                  </div>
+                  <div class="report-body" id="baseline-report"></div>
+                </div>
+                <div class="panel">
+                  <div class="compare-heading">
+                    <h3>AgentHarness</h3>
+                  </div>
+                  <div class="report-body" id="harness-report"></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="plans-section" id="plans">
+      <div class="container">
+        <div class="section-head">
+          <h2>Simple plans for small studios</h2>
+          <p>Start with the open-source workflow. Move to the hosted beta when your team wants shared review and managed model access.</p>
+        </div>
+        <div class="plan-grid">
+          <article class="plan-card" aria-label="Open Source CLI Free">
+            <h3>Open Source CLI</h3>
+            <div class="plan-price">Free</div>
+            <p>Run the same evidence-checked audit locally or in CI with your own model key.</p>
+            <ul class="plan-list">
+              <li>Unlimited local audits</li>
+              <li>Read-only repository tools</li>
+              <li>Deterministic mock and evaluation suite</li>
+              <li>Standard-library audit core</li>
+            </ul>
+            <a class="btn secondary" href="https://github.com/ame-neko-L/lorelint" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+          </article>
+
+          <article class="plan-card featured">
+            <h3>Cloud Hosted Beta</h3>
+            <div class="plan-price small">Coming soon</div>
+            <p>A hosted workspace for teams that want shared findings, review history, and managed model access.</p>
+            <ul class="plan-list">
+              <li>Shared audit reports for designers and narrative leads</li>
+              <li>Managed evidence verification in the cloud</li>
+              <li>Team review and sign-off workflows</li>
+              <li>Early access for indie studios</li>
+            </ul>
+            <a class="btn primary" href="https://github.com/ame-neko-L/lorelint/issues" target="_blank" rel="noopener noreferrer">Request beta access</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <a class="brand" href="#top">
+            <span class="brand-mark" aria-hidden="true">L</span>
+            LoreLint
+          </a>
+          <p>AI lore and balance consistency linter for indie game studios.</p>
+        </div>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="#features">Features</a>
+          <a href="#demo">Workbench</a>
+          <a href="#plans">Plans</a>
+          <a href="https://github.com/ame-neko-L/lorelint" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+      </div>
+      <p class="footer-note">
+        Every verified finding is backed by a file, a line range, and a verbatim quote checked on disk.
+        Uploaded files are processed in a temporary directory and removed after the request. BYOK keys are never stored.
+      </p>
+    </div>
+  </footer>
 
   <script>
     const state = {
       config: null,
       busy: false,
+      auditFiles: [],
     };
 
+    const ALLOWED_SUFFIXES = [".md", ".txt", ".json", ".csv", ".yaml"];
+    const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
+    const MAX_UPLOAD_FILES = 50;
+
     const CATEGORY_LABELS = {
-      numeric_mismatch: "数值不一致",
-      dangling_reference: "悬空引用",
-      timeline_contradiction: "时间线矛盾",
-      rule_conflict: "规则冲突",
+      numeric_mismatch: "Numeric mismatch",
+      dangling_reference: "Dangling reference",
+      timeline_contradiction: "Timeline contradiction",
+      rule_conflict: "Rule conflict",
     };
 
     const byId = (id) => document.getElementById(id);
@@ -553,17 +1310,25 @@
 
     function numberText(value) {
       const numeric = Number(value);
-      return Number.isFinite(numeric) ? numeric.toLocaleString("zh-CN") : "—";
+      return Number.isFinite(numeric) ? numeric.toLocaleString("en-US") : "—";
+    }
+
+    function bytesText(value) {
+      const numeric = Number(value);
+      if (!Number.isFinite(numeric)) return "—";
+      if (numeric < 1024) return numeric + " B";
+      if (numeric < 1024 * 1024) return (numeric / 1024).toFixed(1) + " KB";
+      return (numeric / (1024 * 1024)).toFixed(2) + " MB";
     }
 
     function yesNo(value) {
       return value
-        ? '<span class="badge yes">是</span>'
-        : '<span class="badge no">否</span>';
+        ? '<span class="badge yes">Yes</span>'
+        : '<span class="badge no">No</span>';
     }
 
     function categoryBadge(category) {
-      const label = CATEGORY_LABELS[category] || category || "未知类别";
+      const label = CATEGORY_LABELS[category] || category || "Unknown category";
       return '<span class="badge category">' + escapeHtml(label) + "</span>";
     }
 
@@ -575,7 +1340,7 @@
 
     function evidenceMarkup(evidence) {
       if (!evidence || evidence.length === 0) {
-        return '<p class="muted">没有引用证据。</p>';
+        return '<p class="muted">No evidence citations.</p>';
       }
       const rows = evidence.map((item) => {
         const start = item.start_line;
@@ -597,22 +1362,22 @@
       const reviewed = report.reported_before_verification || [];
       const rate = Number(verification.hallucination_rate || 0);
       const stats = [
-        ["模式", report.mode || "—"],
-        ["停止原因", report.stopped_reason || "—"],
-        ["步数", numberText(report.steps)],
-        ["验证器", report.verifier_enabled ? "已启用" : "已关闭"],
-        ["保留冲突", numberText((report.conflicts || []).length)],
-        ["验证前上报", numberText(reviewed.length)],
-        ["被拒绝冲突", numberText((report.rejected || []).length)],
-        ["验证检查", numberText(verification.checked)],
-        ["验证通过", numberText(verification.verified)],
-        ["验证拒绝", numberText(verification.rejected)],
-        ["引用幻觉率", (rate * 100).toFixed(1) + "%"],
-        ["prompt 字符", numberText(report.prompt_chars)],
-        ["估算 tokens", numberText(report.estimated_tokens)],
-        ["峰值上下文", numberText(report.peak_context_chars)],
-        ["压缩次数", numberText(report.compactions)],
-        ["重复调用熔断提示", numberText(report.duplicate_nudges)],
+        ["Mode", report.mode || "—"],
+        ["Stop reason", report.stopped_reason || "—"],
+        ["Steps", numberText(report.steps)],
+        ["Verifier", report.verifier_enabled ? "Enabled" : "Disabled"],
+        ["Kept conflicts", numberText((report.conflicts || []).length)],
+        ["Reported before verification", numberText(reviewed.length)],
+        ["Rejected conflicts", numberText((report.rejected || []).length)],
+        ["Verification checks", numberText(verification.checked)],
+        ["Verified", numberText(verification.verified)],
+        ["Rejected citations", numberText(verification.rejected)],
+        ["Citation hallucination rate", (rate * 100).toFixed(1) + "%"],
+        ["Prompt chars", numberText(report.prompt_chars)],
+        ["Estimated tokens", numberText(report.estimated_tokens)],
+        ["Peak context", numberText(report.peak_context_chars)],
+        ["Compactions", numberText(report.compactions)],
+        ["Duplicate-call nudges", numberText(report.duplicate_nudges)],
       ];
       const cards = stats.map(([label, value]) => (
         '<div class="stat"><span class="label">' + escapeHtml(label) + "</span>" +
@@ -626,14 +1391,14 @@
 
     function renderTrace(trace) {
       if (!trace || trace.length === 0) {
-        return '<p class="empty">这次运行没有工具调用轨迹。</p>';
+        return '<p class="empty">This run has no tool-call trace.</p>';
       }
       const rows = trace.map((item) => {
         const duplicate = item.duplicate
-          ? '<span class="badge danger">是 · 已熔断</span>'
-          : '<span class="badge no">否</span>';
+          ? '<span class="badge danger">Yes · blocked</span>'
+          : '<span class="badge no">No</span>';
         const output = item.output
-          ? '<details><summary>查看输出（' + numberText(item.output_chars) + " 字符）</summary><pre>" +
+          ? '<details><summary>Show output (' + numberText(item.output_chars) + " chars)</summary><pre>" +
             escapeHtml(item.output) + "</pre></details>"
           : "";
         const error = item.error
@@ -653,8 +1418,8 @@
       return (
         '<div class="table-wrap"><table>' +
           "<thead><tr>" +
-            "<th>步骤</th><th>工具</th><th>参数</th><th>是否截断</th>" +
-            "<th>重复调用熔断</th><th>输出 / 错误</th>" +
+            "<th>Step</th><th>Tool</th><th>Arguments</th><th>Truncated</th>" +
+            "<th>Duplicate-call breaker</th><th>Output / error</th>" +
           "</tr></thead>" +
           "<tbody>" + rows + "</tbody>" +
         "</table></div>"
@@ -663,7 +1428,7 @@
 
     function renderConflicts(conflicts) {
       if (!conflicts || conflicts.length === 0) {
-        return '<p class="empty">没有保留下来的冲突。</p>';
+        return '<p class="empty">No kept conflicts.</p>';
       }
       return conflicts.map((conflict) => (
         '<article class="conflict-card">' +
@@ -674,8 +1439,8 @@
           "</div>" +
           '<p class="conflict-summary">' + escapeHtml(conflict.summary) + "</p>" +
           evidenceMarkup(conflict.evidence) +
-          '<p class="suggestion"><strong>修复建议：</strong>' +
-            escapeHtml(conflict.suggestion || "（无）") + "</p>" +
+          '<p class="suggestion"><strong>Suggestion:</strong> ' +
+            escapeHtml(conflict.suggestion || "(none)") + "</p>" +
         "</article>"
       )).join("");
     }
@@ -685,18 +1450,18 @@
       if (report.verifier_enabled === false) {
         const counted = Number((report.verification || {}).rejected || 0);
         const reason = report.mode === "full_context_baseline"
-          ? "FullContextBaseline 按设计不启用 EvidenceVerifier 过滤。"
-          : "验证器已关闭：本次运行保留了验证前上报的全部引用，没有执行过滤。";
+          ? "FullContextBaseline does not filter with the EvidenceVerifier by design."
+          : "The verifier is disabled: this run keeps every pre-filter citation and does not filter.";
         return (
           '<p class="empty">' + reason +
           (counted > 0
-            ? "依据仍会计算的验证摘要，若启用验证器会有 " + counted + " 条冲突被拒绝。"
+            ? " The verification summary still counted " + counted + " conflicts that would be rejected if the verifier were enabled."
             : "") +
           "</p>"
         );
       }
       if (rejected.length === 0) {
-        return '<p class="empty">没有引用被 EvidenceVerifier 拒绝。</p>';
+        return '<p class="empty">No citations were rejected by EvidenceVerifier.</p>';
       }
       return rejected.map((conflict) => {
         const reasons = (conflict.rejection_reasons || []).map((reason) => (
@@ -716,32 +1481,40 @@
       }).join("");
     }
 
-    function renderReport(report, container) {
+    function renderReport(report, container, options) {
+      const settings = options || {};
       const conflicts = report.conflicts || [];
       const rejected = report.rejected || [];
       const trace = report.trace || [];
-      container.innerHTML =
-        renderSummary(report) +
+      const traceBlock =
         '<div class="block">' +
-          '<h3>运行轨迹 <span class="count">' + trace.length + "</span></h3>" +
-          renderTrace(trace) +
-        "</div>" +
+          '<h3>Tool trace <span class="count">' + trace.length + "</span></h3>" +
+          (settings.collapseTrace
+            ? '<details><summary>Show tool trace</summary>' + renderTrace(trace) + "</details>"
+            : renderTrace(trace)) +
+        "</div>";
+      const conflictBlock =
         '<div class="block">' +
-          '<h3>保留下来的冲突 <span class="count">' + conflicts.length + "</span></h3>" +
+          '<h3>Kept conflicts <span class="count">' + conflicts.length + "</span></h3>" +
           renderConflicts(conflicts) +
-        "</div>" +
+        "</div>";
+      const rejectedBlock =
         '<div class="block">' +
-          '<h3>被 EvidenceVerifier 拒绝的引用 <span class="count">' + rejected.length + "</span></h3>" +
-          '<p class="muted">文件不存在、行号越界、原文不匹配等任一引用失败，都会拒绝整条冲突。</p>' +
+          '<h3>Rejected by EvidenceVerifier <span class="count">' + rejected.length + "</span></h3>" +
+          '<p class="muted">A missing file, out-of-range line, or mismatched quote rejects the whole conflict.</p>' +
           renderRejected(report) +
         "</div>";
+      const blocks = settings.traceFirst === false
+        ? conflictBlock + rejectedBlock + traceBlock
+        : traceBlock + conflictBlock + rejectedBlock;
+      container.innerHTML = renderSummary(report) + blocks;
     }
 
     function scoreRow(label, score) {
       if (!score) {
         return (
           "<tr><td>" + escapeHtml(label) + "</td>" +
-          '<td colspan="8" class="muted">没有可用的 ground truth 评分。</td></tr>'
+          '<td colspan="8" class="muted">No ground-truth score is available.</td></tr>'
         );
       }
       const reported = numberText(score.reported);
@@ -775,11 +1548,11 @@
             scoreRow(baseline.mode, scores.baseline) +
             scoreRow(harness.mode, scores.harness) +
           "</tbody></table></div>"
-        : '<p class="muted">当前仓库没有可用的 ground truth，下面仍会展示两次运行的完整报告。</p>';
+        : '<p class="muted">This repository has no ground-truth file, so the full reports are shown below without scores.</p>';
       byId("compare-scores").innerHTML = table;
       byId("compare-note").textContent =
-        "Baseline 把整库塞进一个 prompt 并按 max_context_chars 截断；Harness 通过只读工具循环取数。" +
-        " 对比中的 Harness 是否启用 verifier 取决于上方复选框。";
+        "Baseline stuffs the whole repository into one prompt and truncates it at max_context_chars. " +
+        "Harness gathers evidence through read-only tools. The harness verifier in this comparison follows the checkbox above.";
       renderReport(baseline, byId("baseline-report"));
       renderReport(harness, byId("harness-report"));
     }
@@ -787,21 +1560,28 @@
     function showStatus(message, kind) {
       const status = byId("status");
       status.textContent = message;
-      status.className = "visible " + (kind || "");
+      status.className = "status visible " + (kind || "");
     }
 
     function hideStatus() {
       const status = byId("status");
-      status.className = "";
+      status.className = "status";
       status.textContent = "";
     }
 
     function setBusy(busy) {
       state.busy = busy;
-      byId("run-button").disabled = busy;
-      byId("compare-button").disabled = busy;
-      byId("run-button").textContent = busy ? "运行中…" : "运行审计";
-      byId("compare-button").textContent = busy ? "运行中…" : "对比 Baseline / Harness";
+      const buttons = [
+        ["run-button", "Run selected repo", "Running…"],
+        ["compare-button", "Compare Baseline / Harness", "Running…"],
+        ["upload-button", "Run audit", "Auditing…"],
+      ];
+      buttons.forEach(([id, idle, active]) => {
+        const button = byId(id);
+        if (!button) return;
+        button.disabled = busy;
+        button.textContent = busy ? active : idle;
+      });
     }
 
     async function requestJson(path, options) {
@@ -817,7 +1597,7 @@
         if (Array.isArray(detail)) {
           detail = detail.map((item) => item.msg || JSON.stringify(item)).join("; ");
         }
-        throw new Error(detail || ("请求失败（HTTP " + response.status + "）"));
+        throw new Error(detail || ("Request failed (HTTP " + response.status + ")"));
       }
       return data;
     }
@@ -832,6 +1612,85 @@
         options.mode = byId("mode-select").value;
       }
       return options;
+    }
+
+    function activateTab(name) {
+      const isAudit = name === "audit";
+      const auditTab = byId("tab-audit");
+      const benchmarkTab = byId("tab-benchmark");
+      auditTab.classList.toggle("active", isAudit);
+      benchmarkTab.classList.toggle("active", !isAudit);
+      auditTab.setAttribute("aria-selected", String(isAudit));
+      benchmarkTab.setAttribute("aria-selected", String(!isAudit));
+      byId("panel-audit").hidden = !isAudit;
+      byId("panel-benchmark").hidden = isAudit;
+    }
+
+    function openTab(name) {
+      activateTab(name);
+      byId("demo").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function fileSuffix(name) {
+      const lower = String(name || "").toLowerCase();
+      const index = lower.lastIndexOf(".");
+      return index >= 0 ? lower.slice(index) : "";
+    }
+
+    function setAuditFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) {
+        state.auditFiles = [];
+        renderFileList();
+        return;
+      }
+      const hasZip = files.some((file) => fileSuffix(file.name) === ".zip");
+      if (hasZip) {
+        if (files.length !== 1) {
+          throw new Error("Upload one .zip by itself, or select multiple setting files.");
+        }
+      } else {
+        const unsupported = files.find((file) => !ALLOWED_SUFFIXES.includes(fileSuffix(file.name)));
+        if (unsupported) {
+          throw new Error("Unsupported file type: " + unsupported.name + ". Use .md, .txt, .json, .csv, or .yaml.");
+        }
+      }
+      if (files.length > MAX_UPLOAD_FILES) {
+        throw new Error("Select a maximum of " + MAX_UPLOAD_FILES + " files.");
+      }
+      const total = files.reduce((sum, file) => sum + file.size, 0);
+      if (total > MAX_UPLOAD_BYTES) {
+        throw new Error("Total upload size must be 2 MB or less.");
+      }
+      state.auditFiles = files;
+      renderFileList();
+    }
+
+    function renderFileList() {
+      const container = byId("file-list");
+      if (!state.auditFiles.length) {
+        container.innerHTML = '<span class="muted">No files selected.</span>';
+        return;
+      }
+      container.innerHTML = state.auditFiles.map((file, index) => (
+        '<span class="file-chip">' +
+          escapeHtml(file.name) +
+          ' <span class="file-size">' + escapeHtml(bytesText(file.size)) + "</span>" +
+          '<button class="icon-btn" type="button" data-remove="' + index + '" aria-label="Remove ' + escapeHtml(file.name) + '">×</button>' +
+        "</span>"
+      )).join("");
+    }
+
+    function updateByokFields() {
+      const selected = document.querySelector('input[name="audit-client"]:checked');
+      const isReal = Boolean(selected && selected.value === "real");
+      byId("byok-fields").hidden = !isReal;
+      if (!isReal) {
+        byId("upload-api-key").value = "";
+      }
+      byId("upload-hint").textContent = isReal
+        ? "BYOK uses your endpoint and key only for this request. The key is never stored or logged, and uploaded files are deleted after the audit."
+        : "Free Mock Mode runs offline and shows the deterministic demo pipeline. Use BYOK for a real audit of your own files.";
     }
 
     async function loadConfig() {
@@ -849,7 +1708,7 @@
 
         const clientSelect = byId("client-select");
         clientSelect.innerHTML = (config.clients || []).map((client) => {
-          const suffix = client.id === "real" && !client.available ? "（未配置 API key）" : "";
+          const suffix = client.id === "real" && !client.available ? " (no server key)" : "";
           return '<option value="' + escapeHtml(client.id) + '">' +
             escapeHtml((client.label || client.id) + suffix) + "</option>";
         }).join("");
@@ -862,27 +1721,83 @@
         byId("verifier-checkbox").checked = config.default_verifier !== false;
 
         const real = config.real_client || {};
+        if (real.base_url) {
+          byId("upload-base-url").placeholder = real.base_url;
+        }
+        if (real.model) {
+          byId("upload-model").placeholder = real.model;
+        }
         const hint = byId("config-hint");
         if (real.available) {
-          hint.innerHTML = "真实模型已就绪：<strong>" + escapeHtml(real.model) +
-            "</strong> @ <code>" + escapeHtml(real.base_url) + "</code>。默认仍是离线 Mock。";
+          hint.innerHTML = "Server-side real model is ready: <strong>" + escapeHtml(real.model) +
+            "</strong> @ <code>" + escapeHtml(real.base_url) + "</code>. The default is still the offline Mock.";
         } else {
-          hint.innerHTML = "未检测到 API key：真实模型选项会提示缺少凭据；" +
-            "默认的 <strong>离线 Mock</strong> 无需 API key，可以直接运行。" +
-            "请在服务端设置 <code>LORELINT_API_KEY</code> 或 <code>OPENAI_API_KEY</code>。";
+          hint.innerHTML = "No server API key detected: the real-model option will ask for a BYOK key. " +
+            "The default <strong>Offline Mock</strong> needs no API key. You can also set " +
+            "<code>LORELINT_API_KEY</code> or <code>OPENAI_API_KEY</code> on the server.";
         }
       } catch (error) {
-        showStatus("无法读取配置：" + error.message, "error");
-        byId("config-hint").textContent = "配置加载失败，请检查服务端日志。";
+        showStatus("Could not load configuration: " + error.message, "error");
+        byId("config-hint").textContent = "Configuration failed to load. Check the server logs.";
       }
     }
 
-    async function runAudit(event) {
+    async function uploadAudit(event) {
+      event.preventDefault();
+      if (state.busy) return;
+      if (!state.auditFiles.length) {
+        showStatus("Choose a .zip or at least one setting file first.", "error");
+        return;
+      }
+      setBusy(true);
+      hideStatus();
+      showStatus("Auditing uploaded files…", "running");
+      const selectedClient = document.querySelector('input[name="audit-client"]:checked');
+      const client = selectedClient ? selectedClient.value : "mock";
+      const apiKeyInput = byId("upload-api-key");
+      try {
+        const form = new FormData();
+        state.auditFiles.forEach((file) => form.append("files", file, file.name));
+        form.append("mode", byId("upload-mode").value);
+        form.append("verifier", byId("upload-verifier").checked ? "true" : "false");
+        form.append("client", client);
+        if (client === "real") {
+          const baseUrl = byId("upload-base-url").value.trim();
+          const apiKey = apiKeyInput.value.trim();
+          const model = byId("upload-model").value.trim();
+          if (baseUrl && !apiKey) {
+            throw new Error("A custom base URL requires a BYOK API key.");
+          }
+          if (baseUrl) form.append("base_url", baseUrl);
+          if (apiKey) form.append("api_key", apiKey);
+          if (model) form.append("model", model);
+        }
+        const data = await requestJson("/api/upload-audit", { method: "POST", body: form });
+        const report = data.report;
+        const meta = data.meta || {};
+        renderReport(report, byId("upload-report"), { traceFirst: false, collapseTrace: true });
+        byId("upload-results").hidden = false;
+        showStatus(
+          "Audit complete: " + numberText(meta.files) + " file(s), " +
+          bytesText(meta.bytes) + " scanned, " + (report.conflicts || []).length +
+          " conflict(s) kept, " + (report.rejected || []).length + " citation(s) rejected.",
+          "success"
+        );
+        byId("upload-results").scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (error) {
+        showStatus("Upload audit failed: " + error.message, "error");
+      } finally {
+        apiKeyInput.value = "";
+        setBusy(false);
+      }
+    }
+
+    async function runRepoAudit(event) {
       event.preventDefault();
       if (state.busy) return;
       setBusy(true);
       hideStatus();
-      showStatus("正在运行审计…", "running");
+      showStatus("Running the selected repository…", "running");
       try {
         const data = await requestJson("/api/run", {
           method: "POST",
@@ -893,13 +1808,13 @@
         renderReport(report, byId("run-report"));
         byId("run-section").hidden = false;
         showStatus(
-          "完成：" + report.mode + "，保留 " + (report.conflicts || []).length +
-          " 条冲突，拒绝 " + (report.rejected || []).length + " 条。",
+          "Complete: " + report.mode + ", " + (report.conflicts || []).length +
+          " conflict(s) kept, " + (report.rejected || []).length + " rejected.",
           "success"
         );
         byId("run-section").scrollIntoView({ behavior: "smooth", block: "start" });
       } catch (error) {
-        showStatus("运行失败：" + error.message, "error");
+        showStatus("Run failed: " + error.message, "error");
       } finally {
         setBusy(false);
       }
@@ -909,7 +1824,7 @@
       if (state.busy) return;
       setBusy(true);
       hideStatus();
-      showStatus("正在运行 Baseline 与 Harness…", "running");
+      showStatus("Running Baseline and Harness…", "running");
       try {
         const data = await requestJson("/api/compare", {
           method: "POST",
@@ -918,17 +1833,91 @@
         });
         renderComparison(data);
         byId("compare-section").hidden = false;
-        showStatus("对比完成：已分别运行 FullContextBaseline 和 AgentHarness。", "success");
+        showStatus("Comparison complete: FullContextBaseline and AgentHarness both ran.", "success");
         byId("compare-section").scrollIntoView({ behavior: "smooth", block: "start" });
       } catch (error) {
-        showStatus("对比失败：" + error.message, "error");
+        showStatus("Comparison failed: " + error.message, "error");
       } finally {
         setBusy(false);
       }
     }
 
-    byId("run-form").addEventListener("submit", runAudit);
+    async function tryBenchmark() {
+      openTab("benchmark");
+      if (!state.config) {
+        await loadConfig();
+      }
+      if (state.config && !state.busy) {
+        await runComparison();
+      }
+    }
+
+    byId("hero-audit").addEventListener("click", () => {
+      openTab("audit");
+      byId("drop-zone").focus({ preventScroll: true });
+    });
+    byId("hero-benchmark").addEventListener("click", tryBenchmark);
+    byId("tab-audit").addEventListener("click", () => activateTab("audit"));
+    byId("tab-benchmark").addEventListener("click", () => activateTab("benchmark"));
+
+    byId("file-input").addEventListener("change", (event) => {
+      try {
+        setAuditFiles(event.target.files);
+      } catch (error) {
+        showStatus(error.message, "error");
+      }
+      event.target.value = "";
+    });
+
+    const dropZone = byId("drop-zone");
+    ["dragenter", "dragover"].forEach((eventName) => {
+      dropZone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        dropZone.classList.add("dragging");
+      });
+    });
+    ["dragleave", "drop"].forEach((eventName) => {
+      dropZone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        dropZone.classList.remove("dragging");
+      });
+    });
+    dropZone.addEventListener("drop", (event) => {
+      try {
+        setAuditFiles(event.dataTransfer.files);
+      } catch (error) {
+        showStatus(error.message, "error");
+      }
+    });
+    document.addEventListener("drop", (event) => {
+      if (!event.defaultPrevented) {
+        event.preventDefault();
+      }
+    });
+    dropZone.addEventListener("click", () => byId("file-input").click());
+    dropZone.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        byId("file-input").click();
+      }
+    });
+
+    byId("file-list").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-remove]");
+      if (!button) return;
+      state.auditFiles.splice(Number(button.dataset.remove), 1);
+      renderFileList();
+    });
+
+    document.querySelectorAll('input[name="audit-client"]').forEach((radio) => {
+      radio.addEventListener("change", updateByokFields);
+    });
+
+    byId("upload-form").addEventListener("submit", uploadAudit);
+    byId("run-form").addEventListener("submit", runRepoAudit);
     byId("compare-button").addEventListener("click", runComparison);
+
+    updateByokFields();
     loadConfig();
   </script>
 </body>
