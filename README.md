@@ -100,13 +100,13 @@ Turning the verifier off keeps the failing citations in the output. That is how 
 
 ### Deterministic offline mock
 
-`MockRuleDrivenClient` walks a fixed tool script and then returns the 16 planted findings plus 3 bad citations. On the baseline path it only returns a planted finding when every cited quote is still present in the stuffed prompt, which is how truncation becomes observable.
+`MockRuleDrivenClient` recognizes the bundled sample fixtures, walks a fixed tool script, and then returns the 16 planted findings plus 3 bad citations. On the baseline path it only returns a planted finding when every cited quote is still present in the stuffed prompt, which is how truncation becomes observable.
 
-The mock is a pipeline test: it makes the harness, truncation, compaction, and verifier behavior reproducible without an API key. It is **not** a benchmark of any real model.
+The mock is a pipeline test: it makes the harness, truncation, compaction, and verifier behavior reproducible without an API key. It is **not** a benchmark of any real model. For arbitrary uploads without the fixture snippets, it lists the directory and reads the first few files, then runs a lightweight deterministic scan for obvious numeric conflicts on a shared entity/field and for literal relative paths that do not exist. Every reported conflict still cites real lines and verbatim quotes, and it returns `{"conflicts":[]}` when it finds nothing. This is a small structural check, not semantic analysis of new content.
 
 ## Web demo
 
-The demo is a FastAPI app with one HTML page served from `/`. The page uses inline CSS and vanilla JavaScript; there is no front-end framework, no npm build, and no external asset.
+The FastAPI app serves a single English product page from `/`. The page uses inline CSS and vanilla JavaScript; there is no front-end framework, no npm build, and no external asset. It is structured as a lightweight product surface for indie game studios: hero, three capability cards, an upload workbench, the original benchmark workbench, plans, and a footer.
 
 After installing the optional web dependencies, the one-command start is:
 
@@ -116,7 +116,12 @@ python -m lorelint web
 # open http://127.0.0.1:8000
 ```
 
-`--host` and `--port` are optional. The page defaults to `sample_game_repo`, the offline mock client, and the verifier enabled, so it runs without an API key. It lets you switch between mock and a real OpenAI-compatible model, toggle `EvidenceVerifier`, run the harness or baseline, and compare `FullContextBaseline` with `AgentHarness`.
+`--host` and `--port` are optional. The benchmark tab defaults to `sample_game_repo`, the offline mock client, and the verifier enabled, so it runs without an API key. It lets you switch between mock and a real OpenAI-compatible model, toggle `EvidenceVerifier`, run the harness or baseline, and compare `FullContextBaseline` with `AgentHarness`.
+
+The product workbench has two tabs:
+
+- **Audit Your Game Repo** accepts one `.zip` or multiple `.md`, `.txt`, `.json`, `.csv`, and `.yaml` files. The request is limited to 2 MB total and 50 files. Zip entries are checked against absolute paths, drive/colon paths, `..` traversal, duplicate paths, and unsupported suffixes before extraction. Files are written under `tempfile.TemporaryDirectory` and removed when the request finishes. Free Mock Mode is the deterministic offline demo; BYOK runs send `base_url`, `api_key`, and `model` only with that request, are held in request memory, are never written to disk or logs, and are cleared from the browser field after the request. A custom `base_url` requires a matching `api_key` so server-side environment keys are not forwarded to arbitrary endpoints. Server errors redact the key before returning a response.
+- **Benchmark Compare** preserves the original `sample_game_repo` experience: one run or a Baseline-vs-Harness comparison with the verifier toggle.
 
 The report view shows:
 
@@ -124,15 +129,16 @@ The report view shows:
 - Kept conflicts: category, summary, evidence path, line range, verbatim quote, and repair suggestion.
 - Conflicts rejected by the verifier, with the failed citation and the reason.
 
-Real-model runs read `LORELINT_BASE_URL`, `LORELINT_API_KEY`, and `LORELINT_MODEL` on the server. The API key is never submitted by the browser. The JSON endpoints are:
+Benchmark real-model runs read `LORELINT_BASE_URL`, `LORELINT_API_KEY`, and `LORELINT_MODEL` on the server. Uploaded-file BYOK runs can also supply those values from the browser for that request only. The JSON endpoints are:
 
 - `GET /api/config` — repositories, client availability, and defaults.
 - `POST /api/run` — one `harness` or `baseline` run with `repo`, `client`, `verifier`, and optional `max_steps`.
 - `POST /api/compare` — one `FullContextBaseline` and one `AgentHarness` run, plus eval scores when `eval/ground_truth.json` is available.
+- `POST /api/upload-audit` — multipart upload of one `.zip` or multiple setting files, with `mode`, `verifier`, `client`, and optional BYOK `base_url`, `api_key`, and `model` fields.
 
 ## Quickstart
 
-Python 3.10+. The audit core uses the standard library only. Tests need pytest; the web demo needs FastAPI and uvicorn.
+Python 3.10+. The audit core uses the standard library only. Tests need pytest; the web demo needs FastAPI, uvicorn, and python-multipart.
 
 ```bash
 cd lorelint

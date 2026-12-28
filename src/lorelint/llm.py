@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import json
 import os
+import posixpath
+import re
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
-from lorelint.tools import RepoToolchain
+from lorelint.tools import TEXT_SUFFIXES, RepoToolchain
 
 
 @dataclass
@@ -287,10 +289,15 @@ def _locate(root: Path, rel: str, needle: str) -> tuple[int, str]:
     raise RuntimeError(f"mock fixture snippet not found: {rel}: {needle}")
 
 
-def _finding_payload(root: Path, finding: dict[str, Any]) -> dict[str, Any]:
+def _finding_payload(root: Path, finding: dict[str, Any]) -> dict[str, Any] | None:
     evidence = []
     for rel, needle in finding["cites"]:
-        line, quote = _locate(root, rel, needle)
+        try:
+            line, quote = _locate(root, rel, needle)
+        except (FileNotFoundError, RuntimeError, UnicodeDecodeError):
+            # The deterministic mock is also used as an offline showroom for
+            # arbitrary uploads. Skip fixture findings that are not present.
+            return None
         evidence.append(
             {
                 "path": rel,
@@ -359,6 +366,735 @@ def _hallucinations() -> list[dict[str, Any]]:
     ]
 
 
+# Lightweight, deterministic checks for arbitrary uploads. These are
+# deliberately conservative: an item is reported only when the quoted text
+# exists on disk and the same entity/field (or a literal relative path) is
+# visible in two places.
+_SCAN_REFERENCE_SUFFIXES = set(TEXT_SUFFIXES) | {
+    ".markdown",
+    ".jsonl",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".svg",
+    ".webp",
+}
+
+_FIELD_ALIASES: dict[str, tuple[str, ...]] = {
+    "cooldown": ("cooldown", "cooldown_rounds", "cooldown_turns", "冷却", "冷却回合", "冷却时间"),
+    "damage": ("damage", "damage_value", "伤害", "伤害值"),
+    "energy_cost": ("energy_cost", "energy", "能量消耗", "消耗", "灯芯能量"),
+    "shield": ("shield", "shield_value", "护盾", "护盾值", "护盾量"),
+    "hp": ("hp", "health", "hit_points", "生命值", "生命", "血量"),
+    "stack_max": ("stack_max", "stack_limit", "max_stack", "堆叠上限", "最大堆叠"),
+    "range": ("range", "射程", "攻击距离"),
+    "cost": ("cost", "price", "费用", "价格", "售价"),
+    "duration": ("duration", "持续时间", "持续回合"),
+    "power": ("power", "strength", "威力", "强度"),
+    "armor": ("armor", "defense", "护甲", "防御力"),
+}
+
+_IGNORED_NUMERIC_FIELDS = {
+    "id",
+    "index",
+    "order",
+    "line",
+    "lineno",
+    "version",
+    "schema_version",
+    "format_version",
+    "timestamp",
+    "created_at",
+    "updated_at",
+}
+
+_ENTITY_KEYS = (
+    "id",
+    "skill_id",
+    "item_id",
+    "enemy_id",
+    "quest_id",
+    "entity_id",
+    "uid",
+    "slug",
+    "key",
+    "code",
+    "name",
+    "title",
+)
+
+_GENERIC_CONTAINER_KEYS = {
+    "skills",
+    "items",
+    "enemies",
+    "quests",
+    "data",
+    "records",
+    "entries",
+    "stats",
+    "attributes",
+    "values",
+    "fields",
+    "list",
+    "objects",
+    "nodes",
+    "table",
+    "rows",
+    "content",
+    "meta",
+    "metadata",
+    "properties",
+    "params",
+    "config",
+    "settings",
+    "effects",
+    "tags",
+    "results",
+    "payload",
+    "body",
+}
+
+_NUMBER_RE = re.compile(r"(?<![A-Za-z0-9_.])(-?\d+(?:\.\d+)?)(?![A-Za-z0-9_])(?!\.\d)")
+_BARE_PATH_RE = re.compile(
+    r"(?<![A-Za-z0-9_./-])"
+    r"((?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.(?:md|markdown|txt|json|jsonl|csv|yaml|yml|xml|png|jpe?g|gif|svg|webp))"
+    r"(?![A-Za-z0-9_/-])(?!\.\w)",
+    re.IGNORECASE,
+)
+_MARKDOWN_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+[\"'][^\"']*[\"'])?\)")
+_MARKDOWN_REF_DEF_RE = re.compile(r"^\s*\[[^\]]+\]:\s*(\S+)")
+_INLINE_CODE_RE = re.compile(r"`([^`\n]+)`")
+
+
+def _snake_case(value: str) -> str:
+    text = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", str(value).strip())
+    text = re.sub(r"[\s\-]+", "_", text)
+    text = re.sub(r"_+", "_", text)
+    return text.strip("_").casefold()
+
+
+_FIELD_ALIAS_LOOKUP: dict[str, str] = {}
+for _canonical_field_name, _field_aliases in _FIELD_ALIASES.items():
+    for _field_alias in (_canonical_field_name, *_field_aliases):
+        _FIELD_ALIAS_LOOKUP[_snake_case(_field_alias)] = _canonical_field_name
+
+
+def _alias_variants(value: str) -> set[str]:
+    raw = str(value).strip()
+    if not raw:
+        return set()
+    snake = _snake_case(raw)
+    spaced = snake.replace("_", " ")
+    variants = {
+        raw,
+        snake,
+        spaced,
+        spaced.replace(" ", "-"),
+    }
+    return {variant.strip().casefold() for variant in variants if variant.strip()}
+
+
+def _alias_regex(aliases: set[str]) -> re.Pattern[str] | None:
+    forms = sorted((alias for alias in aliases if alias), key=len, reverse=True)
+    if not forms:
+        return None
+    pattern = "|".join(re.escape(alias) for alias in forms)
+    return re.compile(
+        r"(?<![A-Za-z0-9_])(?:" + pattern + r")(?![A-Za-z0-9_])",
+        re.IGNORECASE,
+    )
+
+
+def _canonical_field(name: str) -> str:
+    normalised = _snake_case(name)
+    return _FIELD_ALIAS_LOOKUP.get(normalised, normalised)
+
+
+def _field_alias_forms(field_name: str) -> set[str]:
+    forms: set[str] = set()
+    for alias in {field_name, *_FIELD_ALIASES.get(field_name, ())}:
+        forms |= _alias_variants(alias)
+    return forms
+
+
+def _is_generic_container_key(value: str) -> bool:
+    return _snake_case(value) in _GENERIC_CONTAINER_KEYS
+
+
+def _is_ignored_numeric_field(field_name: str) -> bool:
+    return (
+        field_name in _IGNORED_NUMERIC_FIELDS
+        or field_name.endswith("_id")
+        or field_name.endswith("_version")
+        or field_name.endswith("_index")
+    )
+
+
+def _is_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _load_text_files(root: Path) -> dict[str, str]:
+    files: dict[str, str] = {}
+    root_resolved = root.resolve()
+    try:
+        paths = sorted(root.rglob("*"))
+    except OSError:
+        return files
+    for path in paths:
+        try:
+            if not path.is_file():
+                continue
+            resolved = path.resolve()
+            resolved.relative_to(root_resolved)
+            rel = path.relative_to(root).as_posix()
+        except (OSError, RuntimeError, ValueError):
+            continue
+        if any(part.startswith(".") for part in Path(rel).parts):
+            continue
+        if path.suffix.lower() not in TEXT_SUFFIXES:
+            continue
+        try:
+            files[rel] = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+    return files
+
+
+def _has_sample_fixtures(files: dict[str, str]) -> bool:
+    return all(
+        rel in files and needle in files[rel]
+        for finding in _FINDINGS
+        for rel, needle in finding["cites"]
+    )
+
+
+def _custom_read_plan(files: dict[str, str]) -> list[tuple[str, int]]:
+    plan: list[tuple[str, int]] = []
+    for rel, text in sorted(files.items()):
+        lines = text.splitlines()
+        if not lines:
+            continue
+        plan.append((rel, min(len(lines), 60)))
+        if len(plan) >= 3:
+            break
+    return plan
+
+
+def _parse_json_text(text: str) -> Any | None:
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        stripped = text.lstrip("\ufeff \t\r\n")
+        try:
+            value, _ = json.JSONDecoder().raw_decode(stripped)
+        except json.JSONDecodeError:
+            return None
+        return value
+
+
+class _JSONLineIndex:
+    """Find the real source line for a JSON field/value or string."""
+
+    def __init__(self, text: str) -> None:
+        self.lines = text.splitlines()
+        self._field_candidates: dict[tuple[str, str], list[int]] = {}
+        self._field_positions: dict[tuple[str, str], int] = {}
+
+    def field_evidence(self, field_name: str, value: Any) -> tuple[int, int, str] | None:
+        value_text = json.dumps(value, ensure_ascii=False)
+        key = (field_name, value_text)
+        if key not in self._field_candidates:
+            pattern = re.compile(
+                r'"' + re.escape(field_name) + r'"\s*:\s*' + re.escape(value_text) + r"(?![0-9.])"
+            )
+            self._field_candidates[key] = [
+                index for index, line in enumerate(self.lines) if pattern.search(line)
+            ]
+        candidates = self._field_candidates[key]
+        position = self._field_positions.get(key, 0)
+        if candidates:
+            line_index = candidates[min(position, len(candidates) - 1)]
+            self._field_positions[key] = position + 1
+            return line_index, line_index, self.lines[line_index].strip()
+        return self._field_fallback(field_name, value_text)
+
+    def _field_fallback(
+        self, field_name: str, value_text: str
+    ) -> tuple[int, int, str] | None:
+        field_pattern = re.compile(r'"' + re.escape(field_name) + r'"\s*:')
+        value_pattern = re.compile(
+            r"(?<![0-9.])" + re.escape(value_text) + r"(?![0-9.])"
+        )
+        for index, line in enumerate(self.lines):
+            if not field_pattern.search(line):
+                continue
+            if value_pattern.search(line):
+                return index, index, line.strip()
+            if index + 1 < len(self.lines) and value_pattern.search(self.lines[index + 1]):
+                quote = line.strip() + " " + self.lines[index + 1].strip()
+                return index, index + 1, quote
+            return index, index, line.strip()
+        return None
+
+    def locate_value(self, value: str) -> tuple[int, str] | None:
+        if not value:
+            return None
+        for index, line in enumerate(self.lines):
+            if value in line:
+                return index + 1, line.strip()
+        encoded = json.dumps(value, ensure_ascii=False)
+        for index, line in enumerate(self.lines):
+            if encoded in line:
+                return index + 1, line.strip()
+        return None
+
+
+@dataclass
+class _NumericHit:
+    path: str
+    start_line: int
+    end_line: int
+    quote: str
+    value: float
+    display: str
+
+
+@dataclass
+class _EntityGroup:
+    key: str
+    label: str
+    aliases: set[str] = field(default_factory=set)
+    fields: dict[str, dict[float, list[_NumericHit]]] = field(default_factory=dict)
+
+    def add(self, field_name: str, value: float, hit: _NumericHit) -> None:
+        values = self.fields.setdefault(field_name, {})
+        values.setdefault(float(value), []).append(hit)
+
+
+class _EntityIndex:
+    def __init__(self) -> None:
+        self.groups: dict[str, _EntityGroup] = {}
+        self.alias_to_key: dict[str, str] = {}
+
+    def add(
+        self,
+        aliases: list[str],
+        label: str,
+        field_name: str,
+        value: float,
+        hit: _NumericHit,
+    ) -> None:
+        forms: set[str] = set()
+        for alias in aliases:
+            forms |= _alias_variants(alias)
+        if not forms:
+            return
+
+        existing_keys = {
+            self.alias_to_key[form] for form in forms if form in self.alias_to_key
+        }
+        if existing_keys:
+            key = sorted(existing_keys)[0]
+            group = self.groups[key]
+            for other_key in sorted(existing_keys - {key}):
+                other = self.groups.pop(other_key, None)
+                if other is None:
+                    continue
+                group.aliases |= other.aliases
+                for alias in other.aliases:
+                    self.alias_to_key[alias] = key
+                for other_field, other_values in other.fields.items():
+                    target_values = group.fields.setdefault(other_field, {})
+                    for other_value, other_hits in other_values.items():
+                        target_values.setdefault(other_value, []).extend(other_hits)
+        else:
+            key = _snake_case(aliases[0])
+            group = _EntityGroup(key=key, label=label or key)
+            self.groups[key] = group
+
+        group.aliases |= forms
+        for form in forms:
+            self.alias_to_key[form] = group.key
+        group.add(field_name, value, hit)
+
+
+def _collect_json_numeric(rel: str, text: str, index: _EntityIndex) -> None:
+    data = _parse_json_text(text)
+    if data is None:
+        return
+    locator = _JSONLineIndex(text)
+    file_stem = Path(rel).stem
+
+    def walk(
+        value: Any,
+        parent_key: str | None,
+        inherited_aliases: list[str] | None,
+        inherited_label: str | None,
+    ) -> None:
+        if isinstance(value, dict):
+            explicit: list[str] = []
+            for key in _ENTITY_KEYS:
+                raw = value.get(key)
+                if isinstance(raw, str) and raw.strip():
+                    explicit.append(raw.strip())
+            label = None
+            raw_name = value.get("name")
+            if isinstance(raw_name, str) and raw_name.strip():
+                label = raw_name.strip()
+            elif explicit:
+                label = explicit[0]
+
+            aliases = list(explicit)
+            if aliases:
+                if (
+                    parent_key
+                    and not _is_generic_container_key(parent_key)
+                    and parent_key not in aliases
+                ):
+                    aliases.append(parent_key)
+            elif inherited_aliases:
+                aliases = list(inherited_aliases)
+            elif parent_key and not _is_generic_container_key(parent_key):
+                aliases = [parent_key]
+            meaningful_aliases = list(aliases)
+            if not aliases:
+                aliases = [file_stem]
+            if label is None:
+                if inherited_label:
+                    label = inherited_label
+                elif parent_key and not _is_generic_container_key(parent_key):
+                    label = parent_key
+                else:
+                    label = aliases[0]
+
+            numeric_fields: list[tuple[str, str, Any]] = []
+            for key, raw in value.items():
+                if not _is_number(raw):
+                    continue
+                canonical = _canonical_field(str(key))
+                if _is_ignored_numeric_field(canonical):
+                    continue
+                numeric_fields.append((str(key), canonical, raw))
+
+            for raw_key, canonical, raw_value in numeric_fields:
+                evidence = locator.field_evidence(raw_key, raw_value)
+                if evidence is None:
+                    continue
+                start_line, end_line, quote = evidence
+                hit = _NumericHit(
+                    path=rel,
+                    start_line=start_line + 1,
+                    end_line=end_line + 1,
+                    quote=quote,
+                    value=float(raw_value),
+                    display=str(raw_value),
+                )
+                index.add(aliases, label, canonical, float(raw_value), hit)
+
+            for key, child in value.items():
+                if isinstance(child, (dict, list)):
+                    walk(
+                        child,
+                        str(key),
+                        meaningful_aliases or None,
+                        label if meaningful_aliases else None,
+                    )
+        elif isinstance(value, list):
+            for item in value:
+                walk(item, parent_key, inherited_aliases, inherited_label)
+
+    walk(data, None, None, None)
+
+
+def _nearest_number_near_field(
+    line: str, field_matches: list[re.Match[str]]
+) -> tuple[float, str] | None:
+    numbers = list(_NUMBER_RE.finditer(line))
+    if not numbers:
+        return None
+
+    def distance(number: re.Match[str]) -> int:
+        best: int | None = None
+        for field_match in field_matches:
+            if number.end() <= field_match.start():
+                gap = field_match.start() - number.end()
+            elif number.start() >= field_match.end():
+                gap = number.start() - field_match.end()
+            else:
+                gap = 0
+            best = gap if best is None else min(best, gap)
+        return best or 0
+
+    number = min(numbers, key=distance)
+    return float(number.group(1)), number.group(1)
+
+
+def _collect_prose_numeric(files: dict[str, str], index: _EntityIndex) -> None:
+    prose_files = [
+        (rel, text)
+        for rel, text in sorted(files.items())
+        if Path(rel).suffix.lower() in {".md", ".txt"}
+    ]
+    for group in list(index.groups.values()):
+        entity_pattern = _alias_regex(group.aliases)
+        if entity_pattern is None:
+            continue
+        field_patterns = {
+            field_name: pattern
+            for field_name in group.fields
+            if (pattern := _alias_regex(_field_alias_forms(field_name))) is not None
+        }
+        if not field_patterns:
+            continue
+        for rel, text in prose_files:
+            for line_number, line in enumerate(text.splitlines(), start=1):
+                if not entity_pattern.search(line):
+                    continue
+                for field_name, field_pattern in field_patterns.items():
+                    matches = list(field_pattern.finditer(line))
+                    if not matches:
+                        continue
+                    extracted = _nearest_number_near_field(line, matches)
+                    if extracted is None:
+                        continue
+                    numeric_value, display = extracted
+                    hit = _NumericHit(
+                        path=rel,
+                        start_line=line_number,
+                        end_line=line_number,
+                        quote=line.strip(),
+                        value=numeric_value,
+                        display=display,
+                    )
+                    group.add(field_name, numeric_value, hit)
+
+
+def _numeric_conflicts(index: _EntityIndex) -> list[dict[str, Any]]:
+    findings: list[dict[str, Any]] = []
+    for group in sorted(index.groups.values(), key=lambda item: item.key):
+        for field_name, values in sorted(group.fields.items()):
+            if len(values) < 2:
+                continue
+            sorted_values = sorted(values.items())
+            evidence: list[dict[str, Any]] = []
+            displays: list[str] = []
+            for _, hits in sorted_values:
+                if not hits:
+                    continue
+                hit = hits[0]
+                displays.append(hit.display)
+                evidence.append(
+                    {
+                        "path": hit.path,
+                        "start_line": hit.start_line,
+                        "end_line": hit.end_line,
+                        "quote": hit.quote,
+                    }
+                )
+                if len(evidence) >= 4:
+                    break
+            if len(evidence) < 2:
+                continue
+            field_label = field_name.replace("_", " ")
+            findings.append(
+                {
+                    "id": f"SCAN-NUM-{len(findings) + 1:02d}",
+                    "category": "numeric_mismatch",
+                    "severity": "medium",
+                    "summary": (
+                        f"{group.label} has conflicting {field_label} values: "
+                        + ", ".join(displays)
+                        + "."
+                    ),
+                    "suggestion": (
+                        f"Align the {field_label} value for {group.label} across the cited files."
+                    ),
+                    "evidence": evidence,
+                }
+            )
+    return findings
+
+
+def _clean_reference(raw: Any) -> str:
+    value = str(raw).strip()
+    if len(value) >= 2 and value[0] == "<" and value[-1] == ">":
+        value = value[1:-1].strip()
+    if len(value) >= 2 and value[0] in "\"'" and value[-1] == value[0]:
+        value = value[1:-1].strip()
+    return value
+
+
+def _reference_core(raw: Any) -> str:
+    value = _clean_reference(raw).replace("\\", "/")
+    return value.split("#", 1)[0].split("?", 1)[0].strip()
+
+
+def _is_relative_reference(value: str) -> bool:
+    if not value or value.startswith(("/", "#", "~")):
+        return False
+    if "://" in value or re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", value):
+        return False
+    if any(character.isspace() for character in value):
+        return False
+    if any(character in value for character in "{}<>*$"):
+        return False
+    return True
+
+
+def _looks_like_relative_path(raw: Any) -> bool:
+    core = _reference_core(raw)
+    if not _is_relative_reference(core):
+        return False
+    if Path(core).suffix.lower() not in _SCAN_REFERENCE_SUFFIXES:
+        return False
+    first_segment = core.split("/", 1)[0]
+    if "/" in core and re.fullmatch(r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", first_segment):
+        tld = first_segment.rsplit(".", 1)[-1].lower()
+        if tld in {"com", "org", "net", "io", "dev", "cn", "co", "tv", "me", "local", "internal"}:
+            return False
+    return True
+
+
+def _reference_exists(root: Path, source_rel: str, candidate: str) -> bool:
+    core = _reference_core(candidate)
+    if not core:
+        return True
+    root_resolved = root.resolve()
+    target_rel = Path(core)
+    if target_rel.is_absolute():
+        return False
+    for base in (root_resolved / Path(source_rel).parent, root_resolved):
+        try:
+            target = (base / target_rel).resolve()
+            target.relative_to(root_resolved)
+        except (OSError, RuntimeError, ValueError):
+            continue
+        if target.exists():
+            return True
+    return False
+
+
+def _extract_markdown_references(text: str) -> list[tuple[int, str, str]]:
+    references: list[tuple[int, str, str]] = []
+    for line_number, line in enumerate(text.splitlines(), start=1):
+        candidates: list[str] = []
+        for pattern in (
+            _MARKDOWN_LINK_RE,
+            _MARKDOWN_REF_DEF_RE,
+            _INLINE_CODE_RE,
+            _BARE_PATH_RE,
+        ):
+            candidates.extend(match.group(1) for match in pattern.finditer(line))
+        seen: set[str] = set()
+        for raw in candidates:
+            candidate = _clean_reference(raw)
+            if candidate in seen:
+                continue
+            seen.add(candidate)
+            if not _looks_like_relative_path(candidate):
+                continue
+            references.append((line_number, line.strip(), candidate))
+    return references
+
+
+def _extract_json_references(data: Any, locator: _JSONLineIndex) -> list[tuple[int, str, str]]:
+    references: list[tuple[int, str, str]] = []
+    seen: set[str] = set()
+
+    def add(raw: Any) -> None:
+        candidate = _clean_reference(raw)
+        if not candidate or candidate in seen:
+            return
+        if not _looks_like_relative_path(candidate):
+            return
+        found = locator.locate_value(candidate)
+        if found is None:
+            return
+        line_number, quote = found
+        seen.add(candidate)
+        references.append((line_number, quote, candidate))
+
+    def check_string(raw: str) -> None:
+        add(raw)
+        for match in _BARE_PATH_RE.finditer(raw):
+            add(match.group(1))
+
+    def walk(value: Any) -> None:
+        if isinstance(value, dict):
+            for key, child in value.items():
+                check_string(key)
+                walk(child)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item)
+        elif isinstance(value, str):
+            check_string(value)
+
+    walk(data)
+    return references
+
+
+def _scan_dangling_references(root: Path, files: dict[str, str]) -> list[dict[str, Any]]:
+    grouped: dict[str, dict[str, Any]] = {}
+    for rel, text in sorted(files.items()):
+        suffix = Path(rel).suffix.lower()
+        if suffix == ".json":
+            data = _parse_json_text(text)
+            if data is None:
+                continue
+            references = _extract_json_references(data, _JSONLineIndex(text))
+        elif suffix == ".md":
+            references = _extract_markdown_references(text)
+        else:
+            continue
+        for line_number, quote, candidate in references:
+            if _reference_exists(root, rel, candidate):
+                continue
+            core = _reference_core(candidate)
+            key = posixpath.normpath(core)
+            if key in {"", "."}:
+                continue
+            bucket = grouped.setdefault(key, {"target": core, "evidence": []})
+            evidence = {
+                "path": rel,
+                "start_line": line_number,
+                "end_line": line_number,
+                "quote": quote,
+            }
+            if evidence not in bucket["evidence"]:
+                bucket["evidence"].append(evidence)
+
+    findings: list[dict[str, Any]] = []
+    for _, bucket in sorted(grouped.items()):
+        evidence = bucket["evidence"][:4]
+        if not evidence:
+            continue
+        findings.append(
+            {
+                "id": f"SCAN-REF-{len(findings) + 1:02d}",
+                "category": "dangling_reference",
+                "severity": "high",
+                "summary": (
+                    f"Referenced relative file does not exist: {bucket['target']}."
+                ),
+                "suggestion": "Add the referenced file to the repository or fix the path.",
+                "evidence": evidence,
+            }
+        )
+    return findings
+
+
+def _scan_custom_repo(root: Path, files: dict[str, str]) -> list[dict[str, Any]]:
+    entity_index = _EntityIndex()
+    for rel, text in sorted(files.items()):
+        if Path(rel).suffix.lower() == ".json":
+            _collect_json_numeric(rel, text, entity_index)
+    _collect_prose_numeric(files, entity_index)
+    return _numeric_conflicts(entity_index) + _scan_dangling_references(root, files)
+
+
 _SCRIPT: list[tuple[str, dict[str, Any]]] = [
     ("list_files", {}),
     ("list_files", {"subdir": "data/skills"}),
@@ -379,10 +1115,16 @@ _SCRIPT: list[tuple[str, dict[str, Any]]] = [
 class MockRuleDrivenClient:
     """Deterministic offline client that imitates multi-step tool use.
 
-    Harness runs walk a fixed investigation script, then return the planted
-    findings plus three citations that do not match the files. Baseline runs
-    only report a finding when every cited quote is still present in the
-    stuffed prompt, which is how truncation shows up as missed bugs.
+    Harness runs walk a fixed investigation script for the bundled sample
+    repository, then return the planted findings plus three citations that do
+    not match the files. Baseline runs only report a finding when every cited
+    quote is still present in the stuffed prompt, which is how truncation
+    shows up as missed bugs.
+
+    For arbitrary uploads it lists the directory, reads the first few files,
+    and emits lightweight deterministic scan results: obvious numeric conflicts
+    and literal relative paths that do not exist. It never pretends that the
+    sample fixtures exist and never raises for a missing sample file.
 
     This mock checks the pipeline. It is not a measurement of a real model.
     """
@@ -390,6 +1132,19 @@ class MockRuleDrivenClient:
     def __init__(self, repo_root: str | Path) -> None:
         self.repo_root = Path(repo_root).resolve()
         self.toolchain = RepoToolchain(self.repo_root)
+        self._files = _load_text_files(self.repo_root)
+        self._sample_mode = _has_sample_fixtures(self._files)
+        self._custom_read_plan = (
+            [] if self._sample_mode else _custom_read_plan(self._files)
+        )
+        self._custom_conflicts: list[dict[str, Any]] = []
+        if not self._sample_mode:
+            try:
+                self._custom_conflicts = _scan_custom_repo(self.repo_root, self._files)
+            except Exception:
+                # The mock is also the offline fallback for arbitrary uploads.
+                # A malformed or surprising file must not turn a demo into a 500.
+                self._custom_conflicts = []
 
     def complete(
         self,
@@ -402,28 +1157,76 @@ class MockRuleDrivenClient:
 
     def _harness_turn(self, messages: list[dict[str, Any]]) -> LLMResponse:
         tool_results = [m for m in messages if m.get("role") == "tool"]
-        if any("duplicate tool call" in str(m.get("content") or "") for m in tool_results[-1:]):
+        if self._sample_mode:
+            if any(
+                "duplicate tool call" in str(m.get("content") or "")
+                for m in tool_results[-1:]
+            ):
+                return LLMResponse(content=self._final_json(include_hallucinations=True))
+            index = len(tool_results)
+            if index < len(_SCRIPT):
+                name, arguments = _SCRIPT[index]
+                return LLMResponse(
+                    tool_calls=[ToolCall(id=f"mock_{index}", name=name, arguments=dict(arguments))]
+                )
             return LLMResponse(content=self._final_json(include_hallucinations=True))
+
+        if any(
+            "duplicate tool call" in str(m.get("content") or "")
+            for m in tool_results[-1:]
+        ):
+            return LLMResponse(content=self._final_json(include_hallucinations=False))
         index = len(tool_results)
-        if index < len(_SCRIPT):
-            name, arguments = _SCRIPT[index]
+        if index == 0:
             return LLMResponse(
-                tool_calls=[ToolCall(id=f"mock_{index}", name=name, arguments=dict(arguments))]
+                tool_calls=[ToolCall(id="mock_0", name="list_files", arguments={})]
             )
-        return LLMResponse(content=self._final_json(include_hallucinations=True))
+        read_index = index - 1
+        if read_index < len(self._custom_read_plan):
+            path, end_line = self._custom_read_plan[read_index]
+            return LLMResponse(
+                tool_calls=[
+                    ToolCall(
+                        id=f"mock_{index}",
+                        name="read_lines",
+                        arguments={
+                            "path": path,
+                            "start_line": 1,
+                            "end_line": end_line,
+                        },
+                    )
+                ]
+            )
+        return LLMResponse(content=self._final_json(include_hallucinations=False))
 
     def _baseline_turn(self, messages: list[dict[str, Any]]) -> LLMResponse:
         prompt = "\n".join(str(m.get("content") or "") for m in messages)
+        if not self._sample_mode:
+            reported = [
+                payload
+                for payload in self._custom_conflicts
+                if all(item["quote"] in prompt for item in payload["evidence"])
+            ]
+            return LLMResponse(content=json.dumps({"conflicts": reported}, ensure_ascii=False))
+
         reported = []
         for finding in _FINDINGS:
             payload = _finding_payload(self.repo_root, finding)
-            if all(item["quote"] in prompt for item in payload["evidence"]):
+            if payload is not None and all(item["quote"] in prompt for item in payload["evidence"]):
                 reported.append(payload)
-        reported.extend(_hallucinations())
+        if reported:
+            reported.extend(_hallucinations())
         return LLMResponse(content=json.dumps({"conflicts": reported}, ensure_ascii=False))
 
     def _final_json(self, include_hallucinations: bool) -> str:
-        reported = [_finding_payload(self.repo_root, finding) for finding in _FINDINGS]
-        if include_hallucinations:
+        if not self._sample_mode:
+            return json.dumps({"conflicts": self._custom_conflicts}, ensure_ascii=False)
+
+        reported = []
+        for finding in _FINDINGS:
+            payload = _finding_payload(self.repo_root, finding)
+            if payload is not None:
+                reported.append(payload)
+        if include_hallucinations and reported:
             reported.extend(_hallucinations())
         return json.dumps({"conflicts": reported}, ensure_ascii=False)

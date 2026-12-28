@@ -303,3 +303,56 @@ def test_web_upload_audit_redacts_byok_key_from_model_error(
     assert response.status_code == 400
     assert "provider rejected [redacted]" in response.json()["detail"]
     assert "byok-error-secret" not in response.text
+
+
+def test_web_upload_audit_mock_scans_custom_files(client: TestClient) -> None:
+    world = (
+        b"# Ember Isles\n\n"
+        b"The Ember Sword's cooldown is 2 turns in the old manual.\n\n"
+        b"See [the manifest](data/missing.json).\n"
+    )
+    skills = (
+        b'{"skills": [{"id": "ember_sword", "name": "Ember Sword", "cooldown": 5}]}\n'
+    )
+    response = client.post(
+        "/api/upload-audit",
+        files=[
+            ("files", ("world.md", world, "text/markdown")),
+            ("files", ("skills.json", skills, "application/json")),
+        ],
+        data={"mode": "harness", "verifier": "true", "client": "mock"},
+    )
+    assert response.status_code == 200, response.text
+    assert "FileNotFoundError" not in response.text
+    assert "RuntimeError" not in response.text
+    report = response.json()["report"]
+    assert report["trace"][0]["name"] == "list_files"
+    assert any(item["name"] == "read_lines" for item in report["trace"])
+    assert report["rejected"] == []
+    assert {item["category"] for item in report["conflicts"]} == {
+        "numeric_mismatch",
+        "dangling_reference",
+    }
+    for conflict in report["conflicts"]:
+        assert conflict["evidence"]
+        for evidence in conflict["evidence"]:
+            assert evidence["path"] in {"world.md", "skills.json"}
+            assert evidence["start_line"] >= 1
+            assert evidence["end_line"] >= evidence["start_line"]
+            assert evidence["quote"].strip()
+
+    baseline_response = client.post(
+        "/api/upload-audit",
+        files=[
+            ("files", ("world.md", world, "text/markdown")),
+            ("files", ("skills.json", skills, "application/json")),
+        ],
+        data={"mode": "baseline", "verifier": "true", "client": "mock"},
+    )
+    assert baseline_response.status_code == 200, baseline_response.text
+    baseline = baseline_response.json()["report"]
+    assert baseline["mode"] == "full_context_baseline"
+    assert {item["category"] for item in baseline["conflicts"]} == {
+        "numeric_mismatch",
+        "dangling_reference",
+    }

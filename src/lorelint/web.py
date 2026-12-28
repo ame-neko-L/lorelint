@@ -477,8 +477,9 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
             report.repo = "uploaded"
             if client == "mock":
                 report.notes.append(
-                    "Offline mock mode is a deterministic demo; it reports only built-in "
-                    "fixture matches. Use BYOK for a real audit of uploaded files."
+                    "Offline mock mode is a deterministic demo; it reports built-in "
+                    "fixture matches for the sample repository and a lightweight numeric/path "
+                    "scan for uploaded files. Use BYOK for a real audit."
                 )
             payload = report.to_dict()
 
